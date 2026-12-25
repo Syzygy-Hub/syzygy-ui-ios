@@ -8,7 +8,12 @@ public struct ProgressBar: View {
     private let progress: Double
 
     public init(progress: Double) {
-        self.progress = min(max(progress, 0), 1)
+        self.progress = Self.clamped(progress)
+    }
+
+    /// Keeps progress in 0...1; a value that is not a number counts as 0.
+    static func clamped(_ progress: Double) -> Double {
+        progress.isNaN ? 0 : min(max(progress, 0), 1)
     }
 
     public var body: some View {
@@ -24,7 +29,7 @@ public struct ProgressBar: View {
         }
         .frame(height: 8)
         .accessibilityElement()
-        .accessibilityLabel("Progress")
-        .accessibilityValue("\(Int(progress * 100)) percent")
+        .accessibilityLabel(theme.strings.progress)
+        .accessibilityValue(theme.strings.format(theme.strings.percent, ["value": Int(progress * 100)]))
     }
 }

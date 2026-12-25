@@ -4,6 +4,7 @@ import SwiftUI
 @MainActor
 public struct TextArea: View {
     @Environment(\.syzygyTheme) private var theme
+    @ScaledMetric(relativeTo: .body) private var lineHeight: CGFloat = 22
 
     private let label: String
     @Binding private var text: String
@@ -30,6 +31,7 @@ public struct TextArea: View {
             Text(label)
                 .font(theme.typography.subheadline)
                 .foregroundStyle(theme.colors.textSecondary)
+                .accessibilityHidden(true)
 
             ZStack(alignment: .topLeading) {
                 if text.isEmpty {
@@ -37,31 +39,24 @@ public struct TextArea: View {
                         .font(theme.typography.body)
                         .foregroundStyle(theme.colors.textTertiary)
                         .padding(.horizontal, theme.spacing.xs)
-                        .padding(.vertical, theme.spacing.xs)
+                        .padding(.vertical, theme.spacing.sm)
+                        .accessibilityHidden(true)
                 }
 
                 TextEditor(text: $text)
                     .font(theme.typography.body)
                     .foregroundStyle(theme.colors.textPrimary)
+                    .tint(theme.colors.primary)
                     .scrollContentBackground(.hidden)
+                    .accessibilityLabel(label)
+                    .accessibilityHint(placeholder)
             }
             .padding(.horizontal, theme.spacing.xs)
-            .frame(minHeight: lineHeight * CGFloat(minLines), maxHeight: lineHeight * CGFloat(maxLines))
-            .background(theme.colors.surface)
-            .overlay(
-                RoundedRectangle(cornerRadius: theme.radius.sm)
-                    .stroke(theme.colors.border, lineWidth: UIBorderWidth.thin)
+            .frame(
+                minHeight: lineHeight * CGFloat(minLines) + theme.spacing.md,
+                maxHeight: lineHeight * CGFloat(max(maxLines, minLines)) + theme.spacing.md
             )
-            .clipShape(RoundedRectangle(cornerRadius: theme.radius.sm))
-            .accessibilityLabel(label)
+            .fieldChrome()
         }
-    }
-
-    private var lineHeight: CGFloat {
-        #if canImport(UIKit)
-        UIFont.preferredFont(forTextStyle: .body).lineHeight + theme.spacing.sm
-        #else
-        22
-        #endif
     }
 }

@@ -26,17 +26,26 @@ public struct Breadcrumbs: View {
     public var body: some View {
         HStack(spacing: theme.spacing.xs) {
             ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
-                Button(action: item.action) {
+                if index == items.count - 1 {
+                    // The current page is text, not a disabled button, so it stays readable.
                     Text(item.label)
                         .font(theme.typography.subheadline)
-                        .foregroundStyle(index == items.count - 1 ? theme.colors.textPrimary : theme.colors.link)
-                }
-                .disabled(index == items.count - 1)
+                        .foregroundStyle(theme.colors.textPrimary)
+                        .frame(minHeight: 44)
+                        .accessibilityAddTraits(.isSelected)
+                } else {
+                    Button(action: item.action) {
+                        Text(item.label)
+                            .font(theme.typography.subheadline)
+                            .foregroundStyle(theme.colors.link)
+                            .frame(minWidth: 44, minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
 
-                if index < items.count - 1 {
                     Text("›")
                         .font(theme.typography.subheadline)
-                        .foregroundStyle(theme.colors.separator)
+                        .foregroundStyle(theme.colors.textSecondary)
+                        .accessibilityHidden(true)
                 }
             }
         }

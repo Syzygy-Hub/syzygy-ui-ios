@@ -1,12 +1,8 @@
 import SwiftUI
 
-/// A managed group of expandable/collapsible sections, mirroring
-/// `CollapsibleView`'s header/disclosure animation but coordinated so that,
-/// by default, opening one section closes the others. Pass `allowsMultipleOpen: true`
-/// to let sections stay open independently. `CollapsibleView` itself owns its
-/// expanded state internally and has no way for a parent to close it from the
-/// outside, so `Accordion` reimplements the same header/chevron/animation
-/// look with externally-tracked indices instead of wrapping `CollapsibleView` directly.
+/// A group of expandable sections. By default opening one closes the others;
+/// pass `allowsMultipleOpen: true` to let them stay open. One section makes a
+/// collapsible view.
 @MainActor
 public struct AccordionSection: Identifiable {
     public let id: String
@@ -23,6 +19,7 @@ public struct AccordionSection: Identifiable {
 @MainActor
 public struct Accordion: View {
     @Environment(\.syzygyTheme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let sections: [AccordionSection]
     private let allowsMultipleOpen: Bool
@@ -52,8 +49,8 @@ public struct Accordion: View {
 
         return VStack(alignment: .leading, spacing: 0) {
             Button {
-                withAnimation(UIAnimation.Easing.standard()) {
-                    toggle(section.id)
+                withAnimation(reduceMotion ? nil : theme.animation.standard()) {
+                    expandedIDs = Self.toggled(expandedIDs, section.id, allowsMultipleOpen: allowsMultipleOpen)
                 }
             } label: {
                 HStack {
@@ -66,32 +63,28 @@ public struct Accordion: View {
                     Image(systemName: "chevron.down")
                         .foregroundStyle(theme.colors.textSecondary)
                         .rotationEffect(.degrees(isExpanded ? 180 : 0))
+                        .accessibilityHidden(true)
                 }
                 .padding(.horizontal, theme.spacing.md)
                 .frame(minHeight: 44)
+                .contentShape(Rectangle())
             }
             .accessibilityLabel(section.title)
-            .accessibilityAddTraits(.isButton)
-            .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
+            .accessibilityValue(isExpanded ? theme.strings.expanded : theme.strings.collapsed)
 
             if isExpanded {
                 section.content
                     .padding(.horizontal, theme.spacing.md)
                     .padding(.bottom, theme.spacing.md)
-                    .transition(.opacity.combined(with: .move(edge: .top)))
+                    .transition(reduceMotion ? .identity : .opacity.combined(with: .move(edge: .top)))
             }
         }
         .background(theme.colors.surface)
         .clipShape(RoundedRectangle(cornerRadius: theme.radius.md))
     }
 
-    private func toggle(_ id: String) {
-        if expandedIDs.contains(id) {
-            expandedIDs.remove(id)
-        } else if allowsMultipleOpen {
-            expandedIDs.insert(id)
-        } else {
-            expandedIDs = [id]
-        }
+    static func toggled(_ expanded: Set<String>, _ id: String, allowsMultipleOpen: Bool) -> Set<String> {
+        if expanded.contains(id) { return expanded.subtracting([id]) }
+        return allowsMultipleOpen ? expanded.union([id]) : [id]
     }
 }

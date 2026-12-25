@@ -23,11 +23,13 @@ public struct TabBar<Tag: Hashable & Sendable>: View {
                     VStack(spacing: theme.spacing.xs / 2) {
                         Image(systemName: item.systemImage)
                             .font(theme.typography.body)
+                            .accessibilityHidden(true)
                         Text(item.label)
                             .font(theme.typography.caption)
                     }
                     .foregroundStyle(selection == item.tag ? theme.colors.primary : theme.colors.textSecondary)
                     .frame(maxWidth: .infinity, minHeight: 44)
+                    .contentShape(Rectangle())
                 }
                 .accessibilityLabel(item.label)
                 .accessibilityAddTraits(selection == item.tag ? [.isSelected] : [])

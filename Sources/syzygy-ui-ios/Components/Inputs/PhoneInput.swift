@@ -1,15 +1,11 @@
 import SwiftUI
 
-/// A phone number field with a tappable country-code prefix (flag + dial
-/// code) and a numeric keypad. Exposes both a formatted display string
-/// (e.g. "(555) 123-4567") via `formattedText` and the raw digits-only
-/// number via `digits`, as two separate bindings, so a consumer can submit
-/// the raw digits while showing the formatted text.
+/// A country shown in `PhoneInput`'s dial code menu.
 ///
-/// `countries` defaults to a small, deliberately minimal starter set of 12
+/// `PhoneInput(countries:)` defaults to a small, deliberately minimal starter set of 12
 /// real countries with correct flag emoji and dial codes. It is **not**
 /// full ISO 3166 coverage — a consumer needing the complete country list
-/// should supply their own `[PhoneCountry]` via the `countries` parameter.
+/// should supply their own `[PhoneCountry]`.
 public struct PhoneCountry: Identifiable, Hashable, Sendable {
     public var id: String { dialCode + flag }
     public let flag: String
@@ -38,6 +34,11 @@ public struct PhoneCountry: Identifiable, Hashable, Sendable {
     ]
 }
 
+/// A phone number field with a country-code menu.
+///
+/// `digits` receives the number as typed: digits, with one leading "+" if the
+/// user entered it, up to 15 digits. It is empty when the field is cleared.
+/// The field groups the number for reading when it is not being edited.
 @MainActor
 public struct PhoneInput: View {
     @Environment(\.syzygyTheme) private var theme
@@ -46,7 +47,10 @@ public struct PhoneInput: View {
     private let countries: [PhoneCountry]
     @Binding private var selectedCountry: PhoneCountry
     @Binding private var digits: String
-    @State private var isPickerPresented = false
+    @State private var text: String
+    /// The number last exchanged with `digits`, to tell outside changes from typing.
+    @State private var reported: String
+    @FocusState private var isFocused: Bool
 
     public init(
         label: String,
@@ -58,22 +62,13 @@ public struct PhoneInput: View {
         self._selectedCountry = selectedCountry
         self._digits = digits
         self.countries = countries
+        self._text = State(initialValue: PhoneNumberParser.format(digits.wrappedValue))
+        self._reported = State(initialValue: digits.wrappedValue)
     }
 
-    /// A US-style formatted display string derived from `digits`, e.g. "(555) 123-4567".
-    /// Consumers targeting other locales' formatting should format `digits` themselves.
+    /// The text shown in the field for the current `digits`.
     public var formattedText: String {
-        let chars = Array(digits.prefix(10))
-        switch chars.count {
-        case 0: return ""
-        case 1...3: return "(\(String(chars))"
-        case 4...6: return "(\(String(chars.prefix(3)))) \(String(chars.suffix(chars.count - 3)))"
-        default:
-            let area = String(chars.prefix(3))
-            let exchange = String(chars[3..<6])
-            let line = String(chars.suffix(chars.count - 6))
-            return "(\(area)) \(exchange) - \(line)"
-        }
+        PhoneNumberParser.format(digits)
     }
 
     public var body: some View {
@@ -81,49 +76,56 @@ public struct PhoneInput: View {
             Text(label)
                 .font(theme.typography.subheadline)
                 .foregroundStyle(theme.colors.textSecondary)
+                .accessibilityHidden(true)
 
             HStack(spacing: theme.spacing.sm) {
-                Button {
-                    isPickerPresented.toggle()
+                Menu {
+                    ForEach(countries) { country in
+                        Button {
+                            selectedCountry = country
+                        } label: {
+                            Text("\(country.flag) \(country.dialCode)  \(country.name)")
+                        }
+                    }
                 } label: {
                     Text("\(selectedCountry.flag) \(selectedCountry.dialCode)")
                         .font(theme.typography.body)
                         .foregroundStyle(theme.colors.textPrimary)
+                        .frame(minWidth: 44, minHeight: 44)
                 }
-                .accessibilityLabel("Country code, \(selectedCountry.name)")
+                .accessibilityLabel(theme.strings.countryCode)
+                .accessibilityValue("\(selectedCountry.name), \(selectedCountry.dialCode)")
 
-                TextField("(555) 123-4567", text: Binding(
-                    get: { formattedText },
-                    set: { newValue in digits = String(newValue.filter(\.isNumber).prefix(10)) }
-                ))
-                #if os(iOS)
-                .keyboardType(.numberPad)
-                #endif
-                .foregroundStyle(theme.colors.textPrimary)
+                TextField(label, text: $text, prompt: themedPrompt(theme.strings.phonePlaceholder, theme))
+                    #if os(iOS)
+                    .keyboardType(.phonePad)
+                    .textContentType(.telephoneNumber)
+                    #endif
+                    .focused($isFocused)
+                    .font(theme.typography.body)
+                    .foregroundStyle(theme.colors.textPrimary)
+                    .tint(theme.colors.primary)
+                    .frame(minHeight: 44)
+                    .accessibilityLabel(label)
             }
             .padding(.horizontal, theme.spacing.sm)
-            .frame(minHeight: 44)
-            .background(theme.colors.surface)
-            .overlay(
-                RoundedRectangle(cornerRadius: theme.radius.sm)
-                    .stroke(theme.colors.border, lineWidth: UIBorderWidth.thin)
-            )
-            .clipShape(RoundedRectangle(cornerRadius: theme.radius.sm))
-            .modal(isPresented: $isPickerPresented) {
-                VStack(alignment: .leading, spacing: 0) {
-                    ForEach(countries) { country in
-                        Button {
-                            selectedCountry = country
-                            isPickerPresented = false
-                        } label: {
-                            Text("\(country.flag) \(country.dialCode)  \(country.name)")
-                                .foregroundStyle(theme.colors.textPrimary)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                        .padding(.vertical, theme.spacing.xs)
-                    }
-                }
-            }
+            .fieldChrome()
+        }
+        // The text is never rewritten while the user types: doing so drops keys.
+        // It is grouped when the field loses focus or the app sets the number.
+        .onChange(of: text) { _, typed in
+            let number = PhoneNumberParser.sanitize(typed)
+            guard number != reported else { return }
+            reported = number
+            digits = number
+        }
+        .onChange(of: digits) { _, newValue in
+            guard newValue != reported else { return }
+            reported = newValue
+            text = isFocused ? newValue : PhoneNumberParser.format(newValue)
+        }
+        .onChange(of: isFocused) { _, focused in
+            text = focused ? reported : PhoneNumberParser.format(reported)
         }
     }
 }

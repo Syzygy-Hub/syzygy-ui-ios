@@ -250,17 +250,19 @@ import SwiftUI
     .preferredColorScheme(.dark)
 }
 
-#Preview("SearchableDropdown - Light") {
-    SearchableDropdown(
-        label: "Country", selection: .constant("USA"), options: ["USA", "Canada", "UK", "Germany"]
+#Preview("Dropdown searchable - Light") {
+    Dropdown(
+        label: "Country", selection: .constant("USA"), options: ["USA", "Canada", "UK", "Germany"],
+        searchable: true
     ) { $0 }
         .padding()
         .preferredColorScheme(.light)
 }
 
-#Preview("SearchableDropdown - Dark") {
-    SearchableDropdown(
-        label: "Country", selection: .constant("USA"), options: ["USA", "Canada", "UK", "Germany"]
+#Preview("Dropdown searchable - Dark") {
+    Dropdown(
+        label: "Country", selection: .constant("USA"), options: ["USA", "Canada", "UK", "Germany"],
+        searchable: true
     ) { $0 }
         .padding()
         .preferredColorScheme(.dark)

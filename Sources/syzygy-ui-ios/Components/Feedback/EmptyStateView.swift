@@ -30,6 +30,7 @@ public struct EmptyStateView: View {
             Image(systemName: systemImage)
                 .font(.system(size: 40))
                 .foregroundStyle(theme.colors.textSecondary)
+                .accessibilityHidden(true)
 
             Text(title)
                 .font(theme.typography.title)

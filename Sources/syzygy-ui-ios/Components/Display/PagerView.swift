@@ -7,6 +7,7 @@ import SwiftUI
 /// same way you would with a plain `TabView`.
 @MainActor
 public struct PagerView<Content: View>: View {
+    @Environment(\.syzygyTheme) private var theme
     @Binding private var currentPage: Int
     private let showsIndicators: Bool
     private let content: Content
@@ -29,6 +30,7 @@ public struct PagerView<Content: View>: View {
         .tabViewStyle(.page(indexDisplayMode: showsIndicators ? .automatic : .never))
         .indexViewStyle(.page(backgroundDisplayMode: .automatic))
         #endif
+        .tint(theme.colors.primary)
         .accessibilityElement(children: .contain)
     }
 }

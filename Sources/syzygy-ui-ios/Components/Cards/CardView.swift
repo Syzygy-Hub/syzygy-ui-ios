@@ -16,6 +16,6 @@ public struct CardView<Content: View>: View {
             .padding(theme.spacing.md)
             .background(theme.colors.surface)
             .clipShape(RoundedRectangle(cornerRadius: theme.radius.lg))
-            .shadow(color: .black.opacity(0.08), radius: 8, x: 0, y: 2)
+            .shadow(color: theme.colors.overlay.opacity(0.08), radius: theme.elevation.md, x: 0, y: 2)
     }
 }

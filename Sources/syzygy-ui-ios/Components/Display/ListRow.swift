@@ -44,6 +44,7 @@ public struct ListRow<Accessory: View>: View {
                 Image(systemName: systemImage)
                     .foregroundStyle(theme.colors.primary)
                     .frame(width: 24)
+                    .accessibilityHidden(true)
             }
 
             VStack(alignment: .leading, spacing: theme.spacing.xs) {
@@ -63,6 +64,7 @@ public struct ListRow<Accessory: View>: View {
             accessory
         }
         .padding(.horizontal, theme.spacing.md)
+        .padding(.vertical, theme.spacing.xs)
         .frame(minHeight: 44)
         .background(theme.colors.surface)
         .contentShape(Rectangle())

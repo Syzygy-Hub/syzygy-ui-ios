@@ -1,0 +1,115 @@
+// Generated from Syzygy-Hub/.github engineering/tooling/tokens/colors.json. Do not edit.
+
+enum SyzygyColorTokens {
+    enum Light {
+        static let primary: UInt32 = 0x5B52C4
+        static let onPrimary: UInt32 = 0xFFFFFF
+        static let primaryMuted: UInt32 = 0xE4E2F8
+        static let primarySubtle: UInt32 = 0xF3F2FC
+        static let error: UInt32 = 0xC42B2B
+        static let onError: UInt32 = 0xFFFFFF
+        static let errorMuted: UInt32 = 0xFBE3E3
+        static let destructive: UInt32 = 0xC42B2B
+        static let onDestructive: UInt32 = 0xFFFFFF
+        static let destructiveMuted: UInt32 = 0xFBE3E3
+        static let success: UInt32 = 0x146C51
+        static let onSuccess: UInt32 = 0xFFFFFF
+        static let successMuted: UInt32 = 0xDCF1E9
+        static let warning: UInt32 = 0x8F5200
+        static let onWarning: UInt32 = 0xFFFFFF
+        static let warningMuted: UInt32 = 0xFCEFD6
+        static let background: UInt32 = 0xF4F4F8
+        static let surface: UInt32 = 0xFFFFFF
+        static let surfaceSecondary: UInt32 = 0xF4F4F8
+        static let surfaceTertiary: UInt32 = 0xE9E9EF
+        static let onSurface: UInt32 = 0x1C1C1E
+        static let textPrimary: UInt32 = 0x1C1C1E
+        static let textSecondary: UInt32 = 0x55555C
+        static let textTertiary: UInt32 = 0x74747B
+        static let textDisabled: UInt32 = 0xB4B4BA
+        static let textInverse: UInt32 = 0xFFFFFF
+        static let border: UInt32 = 0xD1D1D6
+        static let separator: UInt32 = 0xD1D1D6
+        static let overlay: UInt32 = 0x000000
+        static let scrim: UInt32 = 0x000000
+        static let link: UInt32 = 0x5B52C4
+        static let focus: UInt32 = 0x5B52C4
+        static let secondary: UInt32 = 0x55555C
+        static let disabled: UInt32 = 0xCBCBD2
+        static let overlayAlpha: Double = 0.4
+    }
+    enum Dark {
+        static let primary: UInt32 = 0xADA7F0
+        static let onPrimary: UInt32 = 0x17132E
+        static let primaryMuted: UInt32 = 0x2E2A5E
+        static let primarySubtle: UInt32 = 0x1A1836
+        static let error: UInt32 = 0xFF8A80
+        static let onError: UInt32 = 0x2A0A08
+        static let errorMuted: UInt32 = 0x4A1A1A
+        static let destructive: UInt32 = 0xFF8A80
+        static let onDestructive: UInt32 = 0x2A0A08
+        static let destructiveMuted: UInt32 = 0x4A1A1A
+        static let success: UInt32 = 0x5FD3A8
+        static let onSuccess: UInt32 = 0x04241A
+        static let successMuted: UInt32 = 0x0F3A2B
+        static let warning: UInt32 = 0xFFC266
+        static let onWarning: UInt32 = 0x2B1A00
+        static let warningMuted: UInt32 = 0x4A330A
+        static let background: UInt32 = 0x000000
+        static let surface: UInt32 = 0x1C1C1E
+        static let surfaceSecondary: UInt32 = 0x2C2C2E
+        static let surfaceTertiary: UInt32 = 0x3A3A3C
+        static let onSurface: UInt32 = 0xF2F2F7
+        static let textPrimary: UInt32 = 0xF2F2F7
+        static let textSecondary: UInt32 = 0xB4B4BA
+        static let textTertiary: UInt32 = 0x8E8E95
+        static let textDisabled: UInt32 = 0x5A5A5E
+        static let textInverse: UInt32 = 0x1C1C1E
+        static let border: UInt32 = 0x48484A
+        static let separator: UInt32 = 0x38383A
+        static let overlay: UInt32 = 0x000000
+        static let scrim: UInt32 = 0x000000
+        static let link: UInt32 = 0xADA7F0
+        static let focus: UInt32 = 0xADA7F0
+        static let secondary: UInt32 = 0xB4B4BA
+        static let disabled: UInt32 = 0x3A3A3C
+        static let overlayAlpha: Double = 0.6
+    }
+    enum HighContrast {
+        static let primary: UInt32 = 0x3D348F
+        static let onPrimary: UInt32 = 0xFFFFFF
+        static let primaryMuted: UInt32 = 0xD5D2F5
+        static let primarySubtle: UInt32 = 0xECEBFB
+        static let error: UInt32 = 0x8E0E0E
+        static let onError: UInt32 = 0xFFFFFF
+        static let errorMuted: UInt32 = 0xFFD4D4
+        static let destructive: UInt32 = 0x8E0E0E
+        static let onDestructive: UInt32 = 0xFFFFFF
+        static let destructiveMuted: UInt32 = 0xFFD4D4
+        static let success: UInt32 = 0x0B4A36
+        static let onSuccess: UInt32 = 0xFFFFFF
+        static let successMuted: UInt32 = 0xCDEBDF
+        static let warning: UInt32 = 0x5F3600
+        static let onWarning: UInt32 = 0xFFFFFF
+        static let warningMuted: UInt32 = 0xFFE6BF
+        static let background: UInt32 = 0xFFFFFF
+        static let surface: UInt32 = 0xFFFFFF
+        static let surfaceSecondary: UInt32 = 0xF5F5F5
+        static let surfaceTertiary: UInt32 = 0xEEEEEE
+        static let onSurface: UInt32 = 0x000000
+        static let textPrimary: UInt32 = 0x000000
+        static let textSecondary: UInt32 = 0x1F1F22
+        static let textTertiary: UInt32 = 0x333338
+        static let textDisabled: UInt32 = 0x5C5C62
+        static let textInverse: UInt32 = 0xFFFFFF
+        static let border: UInt32 = 0x000000
+        static let separator: UInt32 = 0x000000
+        static let overlay: UInt32 = 0x000000
+        static let scrim: UInt32 = 0x000000
+        static let link: UInt32 = 0x3D348F
+        static let focus: UInt32 = 0x3D348F
+        static let secondary: UInt32 = 0x333338
+        static let disabled: UInt32 = 0x9E9E9E
+        static let overlayAlpha: Double = 0.6
+    }
+}

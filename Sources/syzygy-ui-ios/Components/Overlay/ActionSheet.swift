@@ -25,7 +25,7 @@ private struct ActionSheetContent: View {
     var body: some View {
         VStack(spacing: 0) {
             ForEach(actions) { action in
-                Button {
+                Button(role: action.isDestructive ? .destructive : nil) {
                     action.action()
                     dismiss()
                 } label: {
@@ -33,6 +33,7 @@ private struct ActionSheetContent: View {
                         .font(theme.typography.body)
                         .foregroundStyle(action.isDestructive ? theme.colors.destructive : theme.colors.textPrimary)
                         .frame(maxWidth: .infinity, minHeight: 52)
+                        .contentShape(Rectangle())
                 }
                 .accessibilityLabel(action.label)
                 .accessibilityAddTraits(.isButton)

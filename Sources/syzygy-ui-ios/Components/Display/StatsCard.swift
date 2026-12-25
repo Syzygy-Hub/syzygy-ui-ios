@@ -46,6 +46,7 @@ public struct StatsCard: View {
             if let trend, let trendValue {
                 HStack(spacing: theme.spacing.xxs) {
                     Image(systemName: trend.systemImage)
+                        .accessibilityLabel(trendName(trend))
                     Text(trendValue)
                 }
                 .font(theme.typography.caption)
@@ -58,6 +59,14 @@ public struct StatsCard: View {
         .clipShape(RoundedRectangle(cornerRadius: theme.radius.md))
         .themedElevation(theme.elevation.sm)
         .accessibilityElement(children: .combine)
+    }
+
+    private func trendName(_ trend: Trend) -> String {
+        switch trend {
+        case .up: theme.strings.trendUp
+        case .down: theme.strings.trendDown
+        case .neutral: theme.strings.trendNeutral
+        }
     }
 
     private func trendColor(_ trend: Trend) -> Color {

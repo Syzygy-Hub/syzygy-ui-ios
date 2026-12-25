@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A centered dialog card over a dimmed scrim. Tapping the scrim invokes
-/// `onDismissBackground`, if provided.
+/// `onDismissBackground`, if provided. Content taller than the screen scrolls.
 @MainActor
 public struct ModalDialog<Content: View>: View {
     @Environment(\.syzygyTheme) private var theme
@@ -16,41 +16,46 @@ public struct ModalDialog<Content: View>: View {
 
     public var body: some View {
         ZStack {
-            Color.black.opacity(theme.colors.overlayAlpha)
+            theme.colors.scrim.opacity(theme.colors.overlayAlpha)
                 .ignoresSafeArea()
-                .onTapGesture {
-                    onDismissBackground?()
-                }
+                .onTapGesture { onDismissBackground?() }
+                .accessibilityHidden(true)
 
-            content
-                .padding(theme.spacing.lg)
-                .background(theme.colors.surface)
-                .clipShape(RoundedRectangle(cornerRadius: theme.radius.lg))
-                .shadow(color: .black.opacity(0.2), radius: 16, x: 0, y: 8)
-                .padding(theme.spacing.xl)
+            ViewThatFits(in: .vertical) {
+                card
+                ScrollView { card }
+            }
+            .padding(theme.spacing.xl)
         }
+        .accessibilityAddTraits(.isModal)
+        .accessibilityAction(.escape) { onDismissBackground?() }
+    }
+
+    private var card: some View {
+        content
+            .padding(theme.spacing.lg)
+            .background(theme.colors.surface)
+            .clipShape(RoundedRectangle(cornerRadius: theme.radius.lg))
+            .compositingGroup()
+            .themedElevation(theme.elevation.lg)
     }
 }
 
-/// Presents a `ModalDialog` above the current view when `isPresented` is true.
+/// Presents a `ModalDialog` over the whole screen when `isPresented` is true.
 public extension View {
     @MainActor
     func modal<ModalContent: View>(
         isPresented: Binding<Bool>,
         @ViewBuilder content: @escaping () -> ModalContent
     ) -> some View {
-        ZStack {
-            self
-
-            if isPresented.wrappedValue {
+        modifier(OverlayPresenter(isPresented: isPresented) { isVisible in
+            if isVisible {
                 ModalDialog(
                     onDismissBackground: { isPresented.wrappedValue = false },
                     content: content
                 )
-                .transition(.opacity.combined(with: .scale(scale: 0.95)))
-                .zIndex(1)
+                .transition(.opacity)
             }
-        }
-        .animation(.easeInOut(duration: 0.2), value: isPresented.wrappedValue)
+        })
     }
 }

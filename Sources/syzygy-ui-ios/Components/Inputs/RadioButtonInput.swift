@@ -22,6 +22,7 @@ public struct RadioButtonInput: View {
                 Image(systemName: isSelected ? "largecircle.fill.circle" : "circle")
                     .font(theme.typography.body)
                     .foregroundStyle(isSelected ? theme.colors.primary : theme.colors.textSecondary)
+                    .accessibilityHidden(true)
 
                 Text(label)
                     .font(theme.typography.body)
@@ -30,6 +31,7 @@ public struct RadioButtonInput: View {
             .frame(minHeight: 44)
         }
         .accessibilityLabel(label)
-        .accessibilityValue(isSelected ? "Selected" : "Not selected")
+        .accessibilityValue(isSelected ? theme.strings.selected : theme.strings.notSelected)
+        .accessibilityAddTraits(isSelected ? [.isSelected] : [])
     }
 }

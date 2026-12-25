@@ -10,17 +10,18 @@ import SwiftUI
 @MainActor
 public struct PageControl: View {
     @Environment(\.syzygyTheme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let pageCount: Int
     private let currentPage: Int
-    private let activeColor: Color
-    private let inactiveColor: Color
+    private let activeColor: Color?
+    private let inactiveColor: Color?
 
     public init(
         pageCount: Int,
         currentPage: Int,
-        activeColor: Color = UIColorToken.primary,
-        inactiveColor: Color = UIColorToken.border
+        activeColor: Color? = nil,
+        inactiveColor: Color? = nil
     ) {
         self.pageCount = pageCount
         self.currentPage = currentPage
@@ -32,12 +33,19 @@ public struct PageControl: View {
         HStack(spacing: theme.spacing.xs) {
             ForEach(0..<pageCount, id: \.self) { index in
                 Circle()
-                    .fill(index == currentPage ? activeColor : inactiveColor)
+                    .fill(index == currentPage
+                        ? activeColor ?? theme.colors.primary
+                        : inactiveColor ?? theme.colors.border)
                     .frame(width: index == currentPage ? 8 : 6, height: index == currentPage ? 8 : 6)
-                    .animation(UIAnimation.Easing.standard(UIAnimation.Duration.fast), value: currentPage)
+                    .animation(
+                        reduceMotion ? nil : theme.animation.standard(theme.animation.duration.fast),
+                        value: currentPage
+                    )
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Page \(currentPage + 1) of \(pageCount)")
+        .accessibilityLabel(theme.strings.format(
+            theme.strings.page, ["index": currentPage + 1, "count": pageCount]
+        ))
     }
 }

@@ -21,6 +21,7 @@ public struct CheckboxInput: View {
                 Image(systemName: isChecked ? "checkmark.square.fill" : "square")
                     .font(theme.typography.body)
                     .foregroundStyle(isChecked ? theme.colors.primary : theme.colors.textSecondary)
+                    .accessibilityHidden(true)
 
                 Text(label)
                     .font(theme.typography.body)
@@ -29,6 +30,7 @@ public struct CheckboxInput: View {
             .frame(minHeight: 44)
         }
         .accessibilityLabel(label)
-        .accessibilityValue(isChecked ? "Checked" : "Unchecked")
+        .accessibilityValue(isChecked ? theme.strings.checked : theme.strings.unchecked)
+        .accessibilityAddTraits(isChecked ? [.isSelected] : [])
     }
 }

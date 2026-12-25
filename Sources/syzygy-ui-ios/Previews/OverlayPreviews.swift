@@ -66,22 +66,22 @@ import SwiftUI
     .preferredColorScheme(.dark)
 }
 
-#Preview("CollapsibleView - Light") {
-    CollapsibleView(title: "Shipping details", initiallyExpanded: true) {
+#Preview("Accordion single - Light") {
+    Accordion(sections: [AccordionSection(id: "shipping", title: "Shipping details") {
         Text("Delivered in 3-5 business days.")
             .font(UIFontToken.body)
             .foregroundStyle(UIColorToken.textSecondary)
-    }
+    }], initiallyExpanded: ["shipping"])
     .padding()
     .preferredColorScheme(.light)
 }
 
-#Preview("CollapsibleView - Dark") {
-    CollapsibleView(title: "Shipping details") {
+#Preview("Accordion single - Dark") {
+    Accordion(sections: [AccordionSection(id: "shipping", title: "Shipping details") {
         Text("Delivered in 3-5 business days.")
             .font(UIFontToken.body)
             .foregroundStyle(UIColorToken.textSecondary)
-    }
+    }])
     .padding()
     .preferredColorScheme(.dark)
 }

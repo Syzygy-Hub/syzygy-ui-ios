@@ -6,6 +6,7 @@ import Network
 /// Observes device connectivity via Apple's first-party `Network` framework
 /// (`NWPathMonitor`) rather than a third-party reachability library, keeping
 /// this package's zero-third-party-dependency goal intact.
+@available(iOS 17, macOS 10.15, *)
 @MainActor
 public final class NetworkStatusMonitor: ObservableObject {
     @Published public private(set) var isConnected = true
@@ -18,12 +19,19 @@ public final class NetworkStatusMonitor: ObservableObject {
     public init() {
         #if canImport(Network)
         monitor.pathUpdateHandler = { [weak self] path in
+            let isSatisfied = path.status == .satisfied
             Task { @MainActor in
-                self?.isConnected = path.status == .satisfied
+                self?.update(isSatisfied: isSatisfied)
             }
         }
         monitor.start(queue: queue)
         #endif
+    }
+
+    /// The first path update arrives as soon as monitoring starts, so an app
+    /// launched offline reports it straight away.
+    func update(isSatisfied: Bool) {
+        if isConnected != isSatisfied { isConnected = isSatisfied }
     }
 
     deinit {
@@ -33,8 +41,7 @@ public final class NetworkStatusMonitor: ObservableObject {
     }
 }
 
-/// A banner shown automatically when the device is offline ("No internet
-/// connection"), anchored to the top or bottom edge, that auto-dismisses
+/// A banner shown automatically when the device is offline , anchored to the top or bottom edge, that auto-dismisses
 /// once connectivity returns. `manualOverride` lets a consumer force-show
 /// (`true`), force-hide (`false`), or defer to real network state (`nil`) —
 /// useful for previews and tests.
@@ -46,6 +53,7 @@ public enum NetworkStatusBannerAlignment {
 @MainActor
 public struct NetworkStatusBanner: View {
     @Environment(\.syzygyTheme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let alignment: NetworkStatusBannerAlignment
     private let manualOverride: Bool?
@@ -57,10 +65,11 @@ public struct NetworkStatusBanner: View {
     }
 
     private var isOffline: Bool {
-        if let manualOverride {
-            return !manualOverride
-        }
-        return !monitor.isConnected
+        Self.isOffline(manualOverride: manualOverride, isConnected: monitor.isConnected)
+    }
+
+    static func isOffline(manualOverride: Bool?, isConnected: Bool) -> Bool {
+        !(manualOverride ?? isConnected)
     }
 
     public var body: some View {
@@ -70,19 +79,21 @@ public struct NetworkStatusBanner: View {
             if isOffline {
                 HStack(spacing: theme.spacing.sm) {
                     Image(systemName: "wifi.slash")
-                    Text("No internet connection")
+                        .accessibilityHidden(true)
+                    Text(theme.strings.noConnection)
                         .font(theme.typography.subheadline)
                 }
-                .foregroundStyle(theme.colors.onPrimary)
+                .foregroundStyle(theme.colors.onDestructive)
                 .padding(theme.spacing.sm)
                 .frame(maxWidth: .infinity)
                 .background(theme.colors.destructive)
-                .transition(.move(edge: alignment == .top ? .top : .bottom).combined(with: .opacity))
+                .transition(reduceMotion ? .identity
+                    : .move(edge: alignment == .top ? .top : .bottom).combined(with: .opacity))
+                .accessibilityElement(children: .combine)
             }
 
             if alignment == .top { Spacer() }
         }
-        .animation(UIAnimation.Easing.standard(), value: isOffline)
-        .accessibilityElement(children: .combine)
+        .animation(reduceMotion ? nil : theme.animation.standard(), value: isOffline)
     }
 }

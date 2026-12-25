@@ -9,7 +9,7 @@ public enum UIElevation {
         public let verticalOffset: CGFloat
         public let opacity: Double
 
-        public var color: Color { .black.opacity(opacity) }
+        public var color: Color { Color(hex: SyzygyColorTokens.Light.overlay).opacity(opacity) }
     }
 
     public static let none = Shadow(radius: 0, verticalOffset: 0, opacity: 0)

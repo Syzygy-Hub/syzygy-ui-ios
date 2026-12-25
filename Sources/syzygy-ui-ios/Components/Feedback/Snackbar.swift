@@ -8,6 +8,7 @@ import SwiftUI
 @MainActor
 public struct Snackbar: View {
     @Environment(\.syzygyTheme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let message: String
     private let actionLabel: String?
@@ -29,43 +30,50 @@ public struct Snackbar: View {
         self.duration = duration
     }
 
+    func performAction() {
+        onAction?()
+        isPresented = false
+    }
+
     public var body: some View {
         Group {
             if isPresented {
                 HStack(spacing: theme.spacing.md) {
                     Text(message)
                         .font(theme.typography.subheadline)
-                        .foregroundStyle(theme.colors.onPrimary)
+                        .foregroundStyle(theme.colors.textInverse)
 
                     Spacer()
 
                     if let actionLabel {
-                        Button(actionLabel) {
-                            onAction?()
-                            isPresented = false
+                        Button(action: performAction) {
+                            Text(actionLabel)
+                                .font(theme.typography.subheadline.weight(.bold))
+                                .underline()
+                                .foregroundStyle(theme.colors.textInverse)
+                                .frame(minWidth: 44, minHeight: 44)
+                                .contentShape(Rectangle())
                         }
-                        .font(theme.typography.subheadline.weight(.semibold))
-                        .foregroundStyle(theme.colors.onPrimary)
                     }
                 }
                 .padding(.horizontal, theme.spacing.md)
+                .padding(.vertical, theme.spacing.xs)
                 .frame(minHeight: 44)
                 .background(theme.colors.textPrimary)
                 .clipShape(RoundedRectangle(cornerRadius: theme.radius.md))
                 .padding(.horizontal, theme.spacing.md)
                 .padding(.bottom, theme.spacing.md)
-                .transition(.move(edge: .bottom).combined(with: .opacity))
-                .task(id: isPresented) {
-                    guard isPresented else { return }
-                    try? await Task.sleep(nanoseconds: UInt64(duration * 1_000_000_000))
+                .transition(reduceMotion ? .identity : .move(edge: .bottom).combined(with: .opacity))
+                .task(id: message) {
+                    AccessibilityNotification.Announcement(message).post()
+                    try? await Task.sleep(nanoseconds: UInt64(max(duration, 0) * 1_000_000_000))
                     if !Task.isCancelled {
                         isPresented = false
                     }
                 }
-                .accessibilityElement(children: .combine)
-                .accessibilityLabel(message)
+                .accessibilityElement(children: .contain)
             }
         }
-        .animation(UIAnimation.Easing.standard(), value: isPresented)
+        .animation(reduceMotion ? nil : theme.animation.standard(), value: isPresented)
     }
 }

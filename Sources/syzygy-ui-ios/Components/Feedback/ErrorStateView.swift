@@ -12,14 +12,14 @@ public struct ErrorStateView: View {
     private let systemImage: String
     private let title: String
     private let subtitle: String
-    private let retryTitle: String
+    private let retryTitle: String?
     private let retryAction: () -> Void
 
     public init(
         systemImage: String = "exclamationmark.triangle",
         title: String,
         subtitle: String,
-        retryTitle: String = "Retry",
+        retryTitle: String? = nil,
         retryAction: @escaping () -> Void
     ) {
         self.systemImage = systemImage
@@ -34,6 +34,7 @@ public struct ErrorStateView: View {
             Image(systemName: systemImage)
                 .font(.system(size: errorIconSize))
                 .foregroundStyle(theme.colors.destructive)
+                .accessibilityHidden(true)
 
             Text(title)
                 .font(theme.typography.title)
@@ -45,7 +46,7 @@ public struct ErrorStateView: View {
                 .foregroundStyle(theme.colors.textSecondary)
                 .multilineTextAlignment(.center)
 
-            PrimaryButton(retryTitle, action: retryAction)
+            PrimaryButton(retryTitle ?? theme.strings.retry, action: retryAction)
                 .padding(.top, theme.spacing.sm)
         }
         .padding(theme.spacing.xl)

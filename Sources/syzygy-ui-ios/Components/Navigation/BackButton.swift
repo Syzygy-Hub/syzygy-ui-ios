@@ -15,12 +15,14 @@ public struct BackButton: View {
         Button(action: action) {
             HStack(spacing: theme.spacing.xs) {
                 Image(systemName: "chevron.left")
-                Text("Back")
+                    .accessibilityHidden(true)
+                Text(theme.strings.back)
             }
             .font(theme.typography.body)
             .foregroundStyle(theme.colors.primary)
             .frame(minWidth: 44, minHeight: 44)
+            .contentShape(Rectangle())
         }
-        .accessibilityLabel("Back")
+        .accessibilityLabel(theme.strings.back)
     }
 }

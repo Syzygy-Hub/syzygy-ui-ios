@@ -29,6 +29,7 @@ public struct FormField<Content: View>: View {
             Text(label)
                 .font(theme.typography.subheadline)
                 .foregroundStyle(theme.colors.textSecondary)
+                .accessibilityAddTraits(.isHeader)
 
             content
 
@@ -36,6 +37,7 @@ public struct FormField<Content: View>: View {
                 Text(errorMessage)
                     .font(theme.typography.caption)
                     .foregroundStyle(theme.colors.destructive)
+                    .accessibilityLabel("\(theme.strings.error): \(errorMessage)")
             } else if let helperText {
                 Text(helperText)
                     .font(theme.typography.caption)

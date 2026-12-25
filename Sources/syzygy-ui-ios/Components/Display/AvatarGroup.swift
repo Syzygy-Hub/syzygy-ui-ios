@@ -37,10 +37,9 @@ public struct AvatarGroup: View {
                 }
                 .frame(width: size.dimension, height: size.dimension)
                 .overlay(Circle().stroke(theme.colors.surface, lineWidth: 2))
-                .accessibilityLabel("\(overflow) more")
             }
         }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(initials.count) people")
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(theme.strings.format(theme.strings.people, ["count": initials.count]))
     }
 }

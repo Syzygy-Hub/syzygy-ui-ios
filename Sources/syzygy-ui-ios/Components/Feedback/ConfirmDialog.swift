@@ -1,27 +1,34 @@
 import SwiftUI
 
-/// A themed, opinionated confirm/cancel dialog preset built on top of the
-/// existing `ModalDialog` primitive (mirroring how v2.1.0's `ActionSheet` was
-/// built on top of `BottomSheet`), rather than reimplementing modal
-/// presentation from scratch. `isDestructive` styles the confirm button
-/// using the `destructive` color token.
+/// The body of `.confirmDialog(isPresented:)`, shown in a `ModalDialog`.
 @MainActor
-private struct ConfirmDialogContent: View {
+struct ConfirmDialogContent: View {
     @Environment(\.syzygyTheme) private var theme
 
     let title: String
     let message: String
-    let confirmLabel: String
-    let cancelLabel: String
+    let confirmLabel: String?
+    let cancelLabel: String?
     let isDestructive: Bool
+    @Binding var isPresented: Bool
     let onConfirm: () -> Void
-    let onCancel: () -> Void
+
+    func confirm() {
+        isPresented = false
+        onConfirm()
+    }
+
+    func cancel() {
+        isPresented = false
+    }
 
     var body: some View {
         VStack(spacing: theme.spacing.md) {
             Text(title)
                 .font(theme.typography.headline)
                 .foregroundStyle(theme.colors.textPrimary)
+                .multilineTextAlignment(.center)
+                .accessibilityAddTraits(.isHeader)
 
             Text(message)
                 .font(theme.typography.subheadline)
@@ -29,30 +36,36 @@ private struct ConfirmDialogContent: View {
                 .multilineTextAlignment(.center)
 
             HStack(spacing: theme.spacing.sm) {
-                Button(cancelLabel, action: onCancel)
-                    .font(theme.typography.body)
-                    .foregroundStyle(theme.colors.textSecondary)
-                    .frame(maxWidth: .infinity, minHeight: 44)
+                Button(role: .cancel, action: cancel) {
+                    Text(cancelLabel ?? theme.strings.cancel)
+                        .font(theme.typography.body)
+                        .foregroundStyle(theme.colors.textSecondary)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
 
-                Button(confirmLabel, action: onConfirm)
-                    .font(theme.typography.body.weight(.semibold))
-                    .foregroundStyle(isDestructive ? theme.colors.destructive : theme.colors.primary)
-                    .frame(maxWidth: .infinity, minHeight: 44)
+                Button(role: isDestructive ? .destructive : nil, action: confirm) {
+                    Text(confirmLabel ?? theme.strings.confirm)
+                        .font(theme.typography.body.weight(.semibold))
+                        .foregroundStyle(isDestructive ? theme.colors.destructive : theme.colors.primary)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
             }
         }
     }
 }
 
-/// Presents a `ConfirmDialog` above the current view when `isPresented` is
-/// true, following the same `.xxx(isPresented:)` convention as `.modal(isPresented:)`.
+/// Presents a confirm/cancel dialog when `isPresented` is true. Button labels
+/// default to the theme's strings.
 public extension View {
     @MainActor
     func confirmDialog(
         isPresented: Binding<Bool>,
         title: String,
         message: String,
-        confirmLabel: String = "Confirm",
-        cancelLabel: String = "Cancel",
+        confirmLabel: String? = nil,
+        cancelLabel: String? = nil,
         isDestructive: Bool = false,
         onConfirm: @escaping () -> Void
     ) -> some View {
@@ -63,13 +76,8 @@ public extension View {
                 confirmLabel: confirmLabel,
                 cancelLabel: cancelLabel,
                 isDestructive: isDestructive,
-                onConfirm: {
-                    isPresented.wrappedValue = false
-                    onConfirm()
-                },
-                onCancel: {
-                    isPresented.wrappedValue = false
-                }
+                isPresented: isPresented,
+                onConfirm: onConfirm
             )
         }
     }

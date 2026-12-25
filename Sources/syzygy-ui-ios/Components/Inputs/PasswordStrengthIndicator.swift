@@ -13,15 +13,14 @@ public struct PasswordStrengthIndicator: View {
         case strong = 3
         case veryStrong = 4
 
-        var label: String {
+        func label(_ strings: SyzygyStrings) -> String {
             switch self {
-            case .weak: "Weak"
-            case .fair: "Fair"
-            case .strong: "Strong"
-            case .veryStrong: "Very Strong"
+            case .weak: strings.passwordWeak
+            case .fair: strings.passwordFair
+            case .strong: strings.passwordStrong
+            case .veryStrong: strings.passwordVeryStrong
             }
         }
-
     }
 
     private let password: String
@@ -62,12 +61,13 @@ public struct PasswordStrengthIndicator: View {
                 }
             }
 
-            Text(strength.label)
+            Text(strength.label(theme.strings))
                 .font(theme.typography.caption)
                 .foregroundStyle(strengthColor(strength))
         }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("Password strength: \(strength.label)")
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(theme.strings.passwordStrength)
+        .accessibilityValue(strength.label(theme.strings))
     }
 
     private func strengthColor(_ strength: Strength) -> Color {

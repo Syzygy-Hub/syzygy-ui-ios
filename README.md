@@ -1,6 +1,6 @@
 # syzygy-ui-ios
 
-[![Version](https://img.shields.io/badge/Version-3.0.0-2F6FED.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-3.5.0-2F6FED.svg)](CHANGELOG.md)
 [![Swift](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white)](https://www.swift.org)
 [![Platform](https://img.shields.io/badge/iOS-17%2B-000000?logo=apple&logoColor=white)](https://developer.apple.com/ios/)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -17,7 +17,7 @@ Production-ready SwiftUI component library with semantic design tokens, Dark Mod
 
 ## Role in the Syzygy Ecosystem
 
-`syzygy-ui-ios` is the design system layer. It depends only on `syzygy-foundation-ios` and is independently usable without adopting Core, Services or AI.
+`syzygy-ui-ios` is the design system layer. It has no dependencies and is independently usable without adopting Core, Services or AI.
 
 Full ecosystem architecture: [ecosystem-fragment.md](https://github.com/Syzygy-Hub/.github/blob/main/docs/ecosystem-fragment.md)
 
@@ -25,7 +25,6 @@ Full ecosystem architecture: [ecosystem-fragment.md](https://github.com/Syzygy-H
 - iOS 17+
 - Swift 6
 - Xcode 16+
-- syzygy-foundation-ios >= 3.0.0
 
 ## Installation
 
@@ -38,7 +37,7 @@ Or add to your `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/Syzygy-Hub/syzygy-ui-ios", from: "3.0.0"),
+    .package(url: "https://github.com/Syzygy-Hub/syzygy-ui-ios", from: "3.5.0"),
 ]
 ```
 
@@ -63,71 +62,68 @@ struct MyApp: App {
 }
 ```
 
-`SyzygyThemeProvider` injects the chosen theme into the environment so every `syzygy-ui-ios` component below it reads tokens from the theme automatically.
+Components follow the system light/dark appearance and update live.
 
-### Runtime theme switching
+### Your brand colours
 
-`SyzygyThemeProvider` exposes a `Binding<SyzygyTheme>` so you can swap the theme at runtime without rebuilding the view hierarchy:
+Copy the light and dark themes, change what you need and pass both. The app still switches with the system:
 
 ```swift
-SyzygyThemeProvider(theme: .dark) { $theme in
-    VStack {
-        ContentView()
+var lightColors = SyzygyColors.light
+lightColors.primary = Color(red: 0.0, green: 0.45, blue: 0.35)
+var darkColors = SyzygyColors.dark
+darkColors.primary = Color(red: 0.45, green: 0.85, blue: 0.7)
 
-        Button("Switch to High Contrast") {
-            theme = .highContrast
-        }
-    }
+SyzygyThemeProvider(
+    lightTheme: .light.with(colors: lightColors),
+    darkTheme: .dark.with(colors: darkColors)
+) { _ in
+    ContentView()
 }
 ```
 
-### Built-in themes
+Check your colours' contrast against the matching `on…` colours.
+
+### One fixed theme, or switching at runtime
+
+A theme other than `.default` always wins:
+
+```swift
+SyzygyThemeProvider { $theme in
+    ContentView()
+    Button("High contrast") { theme = .highContrast }
+    Button("Follow system") { theme = .default }
+}
+```
 
 | Theme | Description |
 |---|---|
-| `.default` | Adaptive light/dark (matches system appearance via `UIColorToken`) |
-| `.dark` | Fixed dark-mode palette with pinned hex values |
-| `.highContrast` | WCAG-AA+ contrast, heavier type weights, sharp radius (0 on all corners) |
+| `.default` | Follows the system, using the provider's light and dark themes |
+| `.light`, `.dark` | Fixed brand palettes |
+| `.highContrast` | Higher contrast, heavier type, square corners |
 
-### Component-level override
+`.syzygyTheme(_:)` overrides the theme for one subtree.
 
-Apply a different theme to a subtree without affecting siblings:
-
-```swift
-CardView {
-    Text("High contrast card")
-}
-.syzygyTheme(.highContrast)
-```
-
-### Custom themes
-
-Build a one-off theme by mutating a preset:
+### Built-in text
 
 ```swift
-let brandTheme = SyzygyTheme.default.with(
-    colors: SyzygyColors(
-        primary: Color(red: 0.2, green: 0.6, blue: 1.0),
-        // ... other colors
-    ),
-    radius: SyzygyRadius(xs: 0, sm: 2, md: 4, lg: 8, xl: 12, full: 9999)
-)
+var strings = SyzygyStrings.default
+strings.retry = "Réessayer"
+ContentView().syzygyTheme(.default.with(strings: strings))
 ```
-
-All `SyzygyTheme` sub-structs (`SyzygyColors`, `SyzygyRadius`, `SyzygySpacing`, `SyzygyTypography`, `SyzygyElevation`, `SyzygyAnimation`) conform to `Equatable` and `Sendable`, so they are safe to pass across actor boundaries and drive `withAnimation` transitions.
 
 ## Components
 
-79 components across 9 categories, plus 6 `AnyTransition` helpers in Transitions.
+Components by category, plus 6 `AnyTransition` helpers.
 
-- **Buttons**: PrimaryButton, SecondaryButton, DestructiveButton, GhostButton, IconButton, LoadingButton (built-in loading spinner state), FloatingActionButton, ButtonGroup (single- or multi-select segmented row)
+- **Buttons**: PrimaryButton (with loading state), SecondaryButton, DestructiveButton, GhostButton, IconButton, FloatingActionButton
 - **Cards**: CardView
 - **Badges**: Badge
-- **Inputs**: TextInput (with optional character counter), SecureInput, SearchInput (debounced, with clear button), ToggleSwitch, CheckboxInput, RadioButtonInput, SliderInput, Dropdown, SegmentedControl, QuantityStepper, TextArea, OTPInput (auto-advancing OTP/PIN entry), TagInput (MultiSelect chip entry), DatePickerField, TimePickerField, FormField (generic label/content/error/helper wrapper), PasswordStrengthIndicator, SearchableDropdown (inline-filtering, standalone tappable list), PhoneInput (country-code prefix selector, formatted + raw digit bindings), CurrencyInput (locale-aware `NumberFormatter` display, raw numeric value)
-- **Display**: Avatar, DividerLine, Chip, ListRow, SectionHeader, LazyImageView, CountBadge, StarRatingView, AvatarGroup, StatsCard (aka MetricCard), RatingInput (interactive counterpart to StarRatingView), PageControl (aka DotIndicator; read-only page dots syncing with `PagerView`), Accordion (managed group of expandable sections, single- or multi-open), Timeline (aka ActivityFeed; connected-line event list, leading or trailing icon alignment), ColorSwatch (circle/square color preview with optional label and selected state)
-- **Feedback**: LoadingView, EmptyStateView, ToastView, ShimmerView, ProgressBar, PullToRefresh, ErrorStateView, SkeletonView, CircularProgress (determinate + indeterminate), InlineAlert (aka Banner), Snackbar, NetworkStatusBanner (`NWPathMonitor`-backed self-detecting offline banner, auto-dismissing — see cross-platform note below), ConfirmDialog (+ `.confirmDialog(isPresented:...)` modifier, built on `ModalDialog`)
-- **Overlay**: ModalDialog (+ `.modal(isPresented:)` view modifier), BottomSheet (+ `.bottomSheet(isPresented:)` view modifier), CollapsibleView, ActionSheet (+ `.actionSheet(isPresented:actions:)` view modifier), Popover (+ `.styledPopover(isPresented:)` view modifier), Tooltip (+ `.tooltip(_:)` view modifier)
-- **Navigation**: BackButton, TabBar, BottomNavigationBar, AppBar, FloatingTabBar (floating + icon+label, distinct from BottomNavigationBar's floating + icon-only), SideMenu (aka Drawer), StepIndicator (aka WizardSteps), Breadcrumbs
+- **Inputs**: TextInput (with optional character counter), SecureInput, SearchInput (debounced, with clear button), ToggleSwitch, CheckboxInput, RadioButtonInput, SliderInput, Dropdown (optionally searchable), SegmentedControl (single- or multi-select), QuantityStepper, TextArea, OTPInput (autofill and paste), TagInput (MultiSelect chip entry), DatePickerField, TimePickerField, FormField (generic label/content/error/helper wrapper), PasswordStrengthIndicator, PhoneInput (country-code menu), CurrencyInput (locale-aware, `Double?` value)
+- **Display**: Avatar, DividerLine, Chip, ListRow, SectionHeader, LazyImageView, CountBadge, AvatarGroup, StatsCard (aka MetricCard), StarRatingView (editable or read-only), PageControl (aka DotIndicator; read-only page dots syncing with `PagerView`), Accordion (managed group of expandable sections, single- or multi-open), Timeline (aka ActivityFeed; connected-line event list, leading or trailing icon alignment), ColorSwatch (circle/square color preview with optional label and selected state)
+- **Feedback**: LoadingView, EmptyStateView, ToastView, ProgressBar, PullToRefresh, ErrorStateView, SkeletonView, CircularProgress (determinate + indeterminate), InlineAlert (aka Banner), Snackbar, NetworkStatusBanner (`NWPathMonitor`-backed self-detecting offline banner, auto-dismissing — see cross-platform note below), ConfirmDialog (+ `.confirmDialog(isPresented:...)` modifier, shown in a `ModalDialog`)
+- **Overlay**: ModalDialog (+ `.modal(isPresented:)` view modifier), BottomSheet (+ `.bottomSheet(isPresented:)` view modifier), ActionSheet (+ `.actionSheet(isPresented:actions:)` view modifier), Popover (+ `.styledPopover(isPresented:)` view modifier), Tooltip (+ `.tooltip(_:)` view modifier)
+- **Navigation**: BackButton, TabBar, AppBar, FloatingTabBar (with or without labels), SideMenu (aka Drawer), StepIndicator (aka WizardSteps), Breadcrumbs
 - **Layout**: KeyboardAvoidingScrollView, PagerView (swipeable paged content — reports the current page index for you to use as local state or feed into a navigator, as needed; PagerView is a presentational paged-content component, not a navigation element), AdaptiveStack, FlowLayout, StickyHeader, SafeAreaWrapper (configurable-edges safe-area API), LabeledDivider (centered/leading/trailing label breaking a `DividerLine`)
 - **Transitions**: `AnyTransition.slideTransition(_:)`, `.crossFadeTransition`, `.slideVerticalTransition(_:)`, `.modalPresentationTransition`, `.scaleTransition`, `.fadeThroughTransition`
 
@@ -135,44 +131,28 @@ All `SyzygyTheme` sub-structs (`SyzygyColors`, `SyzygyRadius`, `SyzygySpacing`, 
 
 **NetworkStatusBanner — cross-platform note**: On iOS and Android, `NetworkStatusBanner` self-detects connectivity via first-party OS APIs (`NWPathMonitor` / `ConnectivityManager`) and requires no `isOffline` prop. On React Native and Flutter, real network detection requires a third-party package that this library deliberately does not bundle, so the banner is controlled/presentational — pass `isOffline` from your own network state.
 
-## Upgrading to 3.0.0
+## Upgrading to 3.5.0
 
-- **Foundation 3.0.0 is now required** — add `syzygy-foundation-ios` `from: "3.0.0"` to your `Package.swift` if you depend on this package directly.
-- **Radius.xl corrected to 24** (was 16) — if you have hardcoded the value `16` for `xl` corner radius anywhere, update to `24`.
-- **Radius token values corrected across the board** — verify any hardcoded radius values against the updated token table above.
-
-See [CHANGELOG.md](CHANGELOG.md) for the full list of changes.
+3.5.0 has breaking changes (colours, inputs, merged components). Each has a migration note in [CHANGELOG.md](CHANGELOG.md).
 
 ## Design Tokens
 
-All tokens live under `Tokens/` and are consumed as static members — e.g. `UIColorToken.primary`, `UISpacing.md`.
+Static tokens live under `Tokens/`, for example `UIColorToken.primary` and `UISpacing.md`.
 
-### Colors (`UIColorToken`)
+### Colors
+
+`SyzygyColors` and `UIColorToken` read `Tokens/GeneratedColorTokens.swift`, generated from the organisation's [colour file](https://github.com/Syzygy-Hub/.github/blob/main/engineering/tooling/tokens/colors.json). Do not edit it by hand.
 
 | Token | Light | Dark |
 |---|---|---|
-| `primary` | `#0066FF` | `#3D8BFF` |
-| `secondary` | `#6E6E73` | `#9B9BA1` |
-| `destructive` | `#D72C2C` | `#FF6B6B` |
-| `success` | `#1E8E3E` | `#4CD964` |
-| `warning` | `#B26A00` | `#FFB840` |
+| `primary` | `#5B52C4` | `#ADA7F0` |
+| `destructive` | `#C42B2B` | `#FF8A80` |
+| `success` | `#146C51` | `#5FD3A8` |
+| `warning` | `#8F5200` | `#FFC266` |
+| `background` | `#F4F4F8` | `#000000` |
 | `surface` | `#FFFFFF` | `#1C1C1E` |
-| `background` | `#F2F2F7` | `#000000` |
 | `textPrimary` | `#1C1C1E` | `#F2F2F7` |
-| `textSecondary` | `#6E6E73` | `#9B9BA1` |
-| `onPrimary` | `#FFFFFF` | `#FFFFFF` |
-| `border` | `#D1D1D6` | `#38383A` |
-| `primaryMuted` | `#D6E7FF` | `#0F2A54` |
-| `destructiveMuted` | `#FBDADA` | `#4A1A1A` |
-| `successMuted` | `#D9F0E0` | `#0F3A1E` |
-| `warningMuted` | `#FCE9C7` | `#4A330A` |
-| `surfaceSecondary` | `#F2F2F7` | `#2C2C2E` |
-| `surfaceTertiary` | `#E5E5EA` | `#3A3A3C` |
-| `textTertiary` | `#AEAEB2` | `#6E6E73` |
-| `overlay` | `#000000` | `#000000` |
-| `link` | `#0066FF` | `#3D8BFF` |
-| `focus` | `#0066FF` | `#3D8BFF` |
-| `separator` | `#D1D1D6` | `#38383A` |
+| `textSecondary` | `#55555C` | `#B4B4BA` |
 
 ### Typography (`UIFontToken`)
 
@@ -288,33 +268,25 @@ See the [Components](#components) list above for everything else available.
 ## Contributing & Releases
 
 ### Making a release
-Releases are fully automated. To publish a new version:
 
-1. Make your changes and ensure all tests pass:
+1. Set the version in `syzygy.yml` and `SyzygyUI.version`, and add a `## [x.y.z] - YYYY-MM-DD` section to `CHANGELOG.md`.
+2. Run `swift build` and `swift test`, then merge to `main` and wait for CI to pass.
+3. Push a bare version tag (no `v`) on that commit:
 ```sh
-   swift build
-   swift test
+git tag 3.5.0
+git push origin 3.5.0
+```
+4. `release.yml` checks that CI passed and that the tag matches `syzygy.yml`, then creates the GitHub release from the CHANGELOG entry. Swift Package Manager needs no further publishing.
+
+### Tests
+
+`swift test` runs on macOS. Typing tests and reference pictures run on an iOS Simulator:
+
+```sh
+xcodebuild test -scheme syzygy-ui-ios -destination 'platform=iOS Simulator,name=iPhone 17'
 ```
 
-2. Commit with the release prefix:
-```sh
-   git commit -m "release: 1.2.0 — description of changes"
-   git push origin main
-```
-
-3. The CI pipeline will automatically:
-   - Run all tests
-   - Create a GitHub release with the version tag
-   - SPM users can immediately use the new version
-
-### Version format
-Follow semver: `{major}.{minor}.{patch}`
-- Patch: `1.0.1` — bug fixes
-- Minor: `1.1.0` — new components or features
-- Major: `2.0.0` — breaking changes
-
-### Swift Package Manager
-This library is distributed via SPM. Users reference it directly via the GitHub URL — no additional publishing step needed.
+To record the pictures again, set `TEST_RUNNER_SYZYGY_RECORD_SNAPSHOTS=1` on that command.
 
 ## License
 MIT. Copyright (c) 2026 [Ayush Kumar Sethi](https://github.com/aks5686). See [LICENSE](LICENSE).

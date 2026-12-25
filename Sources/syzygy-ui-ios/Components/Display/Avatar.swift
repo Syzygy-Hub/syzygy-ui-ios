@@ -46,6 +46,8 @@ public struct Avatar: View {
                 Text(initials)
                     .font(theme.typography.headline)
                     .foregroundStyle(theme.colors.onPrimary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
             case .image(let image):
                 image
                     .resizable()
@@ -54,13 +56,15 @@ public struct Avatar: View {
             }
         }
         .frame(width: size.dimension, height: size.dimension)
+        .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isImage)
         .accessibilityLabel(accessibilityText)
     }
 
     private var accessibilityText: String {
         switch content {
         case .initials(let initials): initials
-        case .image: "Avatar"
+        case .image: theme.strings.avatar
         }
     }
 }

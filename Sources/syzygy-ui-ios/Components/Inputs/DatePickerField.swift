@@ -25,6 +25,7 @@ public struct DatePickerField: View {
             Text(label)
                 .font(theme.typography.subheadline)
                 .foregroundStyle(theme.colors.textSecondary)
+                .accessibilityHidden(true)
 
             Button {
                 isPresented = true
@@ -36,22 +37,24 @@ public struct DatePickerField: View {
                     Spacer()
                     Image(systemName: "calendar")
                         .foregroundStyle(theme.colors.textSecondary)
+                        .accessibilityHidden(true)
                 }
                 .padding(.horizontal, theme.spacing.sm)
-                .frame(minHeight: 44)
-                .background(theme.colors.surface)
-                .overlay(
-                    RoundedRectangle(cornerRadius: theme.radius.sm)
-                        .stroke(theme.colors.border, lineWidth: UIBorderWidth.thin)
-                )
-                .clipShape(RoundedRectangle(cornerRadius: theme.radius.sm))
+                .fieldChrome()
             }
             .accessibilityLabel(label)
+            .accessibilityValue(formatter.string(from: date))
             .popover(isPresented: $isPresented) {
                 DatePicker("", selection: $date, displayedComponents: .date)
                     .datePickerStyle(.graphical)
                     .labelsHidden()
+                    .accessibilityLabel(label)
+                    .tint(theme.colors.primary)
                     .padding()
+                    .frame(minWidth: 320)
+                    .environment(\.colorScheme, theme.colors.colorScheme)
+                    .presentationBackground(theme.colors.surface)
+                    .presentationDetents([.medium])
             }
         }
     }
