@@ -317,4 +317,4 @@ Follow semver: `{major}.{minor}.{patch}`
 This library is distributed via SPM. Users reference it directly via the GitHub URL — no additional publishing step needed.
 
 ## License
-MIT
+MIT. Copyright (c) 2026 [Ayush Kumar Sethi](https://github.com/aks5686). See [LICENSE](LICENSE).
