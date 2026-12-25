@@ -16,7 +16,7 @@ public struct CountBadge: View {
 
     public var body: some View {
         Group {
-            if let count, count > 0 {
+            if let count, count >= 1 {
                 Text(displayText(for: count))
                     .font(theme.typography.caption)
                     .foregroundStyle(theme.colors.onDestructive)
