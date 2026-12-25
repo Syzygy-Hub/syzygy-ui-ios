@@ -30,24 +30,21 @@ public struct TextInput: View {
             Text(label)
                 .font(theme.typography.subheadline)
                 .foregroundStyle(theme.colors.textSecondary)
+                .accessibilityHidden(true)
 
-            TextField(placeholder, text: $text)
+            TextField(label, text: $text, prompt: themedPrompt(placeholder, theme))
                 .font(theme.typography.body)
                 .foregroundStyle(theme.colors.textPrimary)
+                .tint(theme.colors.primary)
                 .padding(.horizontal, theme.spacing.sm)
-                .frame(minHeight: 44)
-                .background(theme.colors.surface)
-                .overlay(
-                    RoundedRectangle(cornerRadius: theme.radius.sm)
-                        .stroke(errorMessage == nil ? theme.colors.border : theme.colors.destructive, lineWidth: 1)
-                )
-                .clipShape(RoundedRectangle(cornerRadius: theme.radius.sm))
+                .fieldChrome(hasError: errorMessage != nil)
                 .accessibilityLabel(label)
+                .accessibilityHint(errorMessage.map { "\(theme.strings.error): \($0)" } ?? "")
 
             if let errorMessage {
                 Text(errorMessage)
                     .font(theme.typography.caption)
-                    .foregroundStyle(theme.colors.destructive)
+                    .foregroundStyle(theme.colors.error)
             }
 
             if let maxLength {

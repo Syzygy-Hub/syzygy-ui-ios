@@ -54,6 +54,7 @@ public struct Timeline: View {
                 .font(.system(size: UIIconSize.sm))
                 .foregroundStyle(theme.colors.primary)
                 .frame(width: UIIconSize.md, height: UIIconSize.md)
+                .accessibilityHidden(true)
 
             if !isLast {
                 Rectangle()
@@ -77,7 +78,7 @@ public struct Timeline: View {
             if let timestamp = item.timestamp {
                 Text(timestamp)
                     .font(theme.typography.caption)
-                    .foregroundStyle(theme.colors.textTertiary)
+                    .foregroundStyle(theme.colors.textSecondary)
             }
         }
         .padding(.bottom, theme.spacing.md)

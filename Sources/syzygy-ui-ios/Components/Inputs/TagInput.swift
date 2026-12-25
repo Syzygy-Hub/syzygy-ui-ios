@@ -7,7 +7,7 @@ public struct TagInput: View {
     @Environment(\.syzygyTheme) private var theme
 
     @Binding private var tags: [String]
-    private let placeholder: String
+    private let placeholder: String?
     private let onAdd: ((String) -> Void)?
     private let onRemove: ((String) -> Void)?
 
@@ -15,7 +15,7 @@ public struct TagInput: View {
 
     public init(
         tags: Binding<[String]>,
-        placeholder: String = "Add a tag",
+        placeholder: String? = nil,
         onAdd: ((String) -> Void)? = nil,
         onRemove: ((String) -> Void)? = nil
     ) {
@@ -35,26 +35,29 @@ public struct TagInput: View {
                 }
             }
 
-            TextField(placeholder, text: $draft)
-                .font(theme.typography.body)
-                .foregroundStyle(theme.colors.textPrimary)
-                .padding(.horizontal, theme.spacing.sm)
-                .frame(minHeight: 44)
-                .background(theme.colors.surface)
-                .overlay(
-                    RoundedRectangle(cornerRadius: theme.radius.sm)
-                        .stroke(theme.colors.border, lineWidth: UIBorderWidth.thin)
-                )
-                .clipShape(RoundedRectangle(cornerRadius: theme.radius.sm))
-                .onSubmit(commitDraft)
+            TextField(
+                placeholder ?? theme.strings.addTag,
+                text: $draft,
+                prompt: themedPrompt(placeholder ?? theme.strings.addTag, theme)
+            )
+            .font(theme.typography.body)
+            .foregroundStyle(theme.colors.textPrimary)
+            .tint(theme.colors.primary)
+            .padding(.horizontal, theme.spacing.sm)
+            .fieldChrome()
+            .onSubmit(commitDraft)
         }
     }
 
-    private func commitDraft() {
+    static func tagToAdd(_ draft: String, to tags: [String]) -> String? {
         let trimmed = draft.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty, !tags.contains(trimmed) else { return }
-        tags.append(trimmed)
-        onAdd?(trimmed)
+        return trimmed.isEmpty || tags.contains(trimmed) ? nil : trimmed
+    }
+
+    private func commitDraft() {
+        guard let tag = Self.tagToAdd(draft, to: tags) else { return }
+        tags.append(tag)
+        onAdd?(tag)
         draft = ""
     }
 

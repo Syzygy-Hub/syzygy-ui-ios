@@ -183,18 +183,18 @@ struct ComponentInitTests {
         _ = CountBadge()
     }
 
-    @Test func starRatingView() {
+    @Test func starRatingViewReadOnly() {
         _ = StarRatingView(rating: 3)
     }
 
-    @Test func starRatingViewInteractive() {
-        _ = StarRatingView(rating: 0, onRatingChanged: { _ in })
+    @Test func starRatingViewEditable() {
+        _ = StarRatingView(rating: .constant(0))
     }
 
     // MARK: Feedback
 
-    @Test func shimmerView() {
-        _ = ShimmerView()
+    @Test func skeletonViewFill() {
+        _ = SkeletonView(height: nil)
     }
 
     @Test func progressBar() {
@@ -219,8 +219,8 @@ struct ComponentInitTests {
         _ = BottomSheet { Text("Content") }
     }
 
-    @Test func collapsibleView() {
-        _ = CollapsibleView(title: "Details") { Text("Content") }
+    @Test func accordionOneSection() {
+        _ = Accordion(sections: [AccordionSection(id: "a", title: "Details") { Text("Content") }])
     }
 
     // MARK: Navigation
@@ -230,9 +230,9 @@ struct ComponentInitTests {
         _ = TabBar(items: items, selection: .constant("home"))
     }
 
-    @Test func bottomNavigationBar() {
+    @Test func floatingTabBarIconsOnly() {
         let items = [TabBarItem(tag: "home", systemImage: "house", label: "Home")]
-        _ = BottomNavigationBar(items: items, selection: .constant("home"))
+        _ = FloatingTabBar(items: items, selection: .constant("home"), showsLabels: false)
     }
 
     @Test func appBar() {
@@ -267,24 +267,24 @@ struct ComponentInitTests {
 @MainActor
 struct V21ComponentTests {
 
-    // MARK: LoadingButton
+    // MARK: PrimaryButton loading
 
-    @Test func loadingButtonInitNotLoading() {
-        _ = LoadingButton(label: "Save", isLoading: false) {}
+    @Test func primaryButtonNotLoading() {
+        _ = PrimaryButton("Save", isLoading: false) {}
     }
 
-    @Test func loadingButtonInitLoading() {
-        _ = LoadingButton(label: "Save", isLoading: true) {}
+    @Test func primaryButtonLoading() {
+        _ = PrimaryButton("Save", isLoading: true) {}
     }
 
-    // MARK: ButtonGroup
+    // MARK: SegmentedControl
 
-    @Test func buttonGroupSingleSelectInit() {
-        _ = ButtonGroup(options: ["A", "B", "C"], selection: .constant("A"))
+    @Test func segmentedSingleSelectInit() {
+        _ = SegmentedControl(options: ["A", "B", "C"], selection: .constant("A"), title: { $0 })
     }
 
-    @Test func buttonGroupMultiSelectInit() {
-        _ = ButtonGroup(options: ["A", "B"], selection: .constant(Set<String>(["A"])), multiSelect: true)
+    @Test func segmentedMultiSelectInit() {
+        _ = SegmentedControl(options: ["A", "B"], selections: .constant(Set<String>(["A"])), title: { $0 })
     }
 
     // MARK: InlineAlert variants and systemImage

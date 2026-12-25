@@ -20,7 +20,7 @@ public struct QuantityStepper: View {
     public var body: some View {
         HStack(spacing: 0) {
             Button {
-                value = max(range.lowerBound, value - step)
+                value = Self.stepped(value, by: -step, in: range)
             } label: {
                 Image(systemName: "minus")
                     .font(theme.typography.body)
@@ -28,7 +28,7 @@ public struct QuantityStepper: View {
                     .frame(width: 44, height: 44)
             }
             .disabled(value <= range.lowerBound)
-            .accessibilityLabel("Decrease")
+            .accessibilityLabel(theme.strings.decrease)
 
             Text("\(value)")
                 .font(theme.typography.body)
@@ -37,7 +37,7 @@ public struct QuantityStepper: View {
                 .accessibilityHidden(true)
 
             Button {
-                value = min(range.upperBound, value + step)
+                value = Self.stepped(value, by: step, in: range)
             } label: {
                 Image(systemName: "plus")
                     .font(theme.typography.body)
@@ -45,23 +45,27 @@ public struct QuantityStepper: View {
                     .frame(width: 44, height: 44)
             }
             .disabled(value >= range.upperBound)
-            .accessibilityLabel("Increase")
+            .accessibilityLabel(theme.strings.increase)
         }
         .background(theme.colors.surface)
         .overlay(
             RoundedRectangle(cornerRadius: theme.radius.sm)
-                .stroke(theme.colors.border, lineWidth: 1)
+                .stroke(theme.colors.border, lineWidth: UIBorderWidth.regular)
         )
         .clipShape(RoundedRectangle(cornerRadius: theme.radius.sm))
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("Quantity")
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(theme.strings.quantity)
         .accessibilityValue("\(value)")
         .accessibilityAdjustableAction { direction in
             switch direction {
-            case .increment: value = min(range.upperBound, value + step)
-            case .decrement: value = max(range.lowerBound, value - step)
+            case .increment: value = Self.stepped(value, by: step, in: range)
+            case .decrement: value = Self.stepped(value, by: -step, in: range)
             @unknown default: break
             }
         }
+    }
+
+    static func stepped(_ value: Int, by step: Int, in range: ClosedRange<Int>) -> Int {
+        min(range.upperBound, max(range.lowerBound, value + step))
     }
 }

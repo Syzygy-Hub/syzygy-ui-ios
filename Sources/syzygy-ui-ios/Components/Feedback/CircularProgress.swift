@@ -5,14 +5,13 @@ import SwiftUI
 @MainActor
 public struct CircularProgress: View {
     @Environment(\.syzygyTheme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let progress: Double?
     private let lineWidth: CGFloat
 
-    @State private var isSpinning = false
-
     public init(progress: Double? = nil, lineWidth: CGFloat = 4) {
-        self.progress = progress
+        self.progress = progress.map(ProgressBar.clamped)
         self.lineWidth = lineWidth
     }
 
@@ -23,20 +22,38 @@ public struct CircularProgress: View {
 
             if let progress {
                 Circle()
-                    .trim(from: 0, to: max(0, min(1, progress)))
+                    .trim(from: 0, to: progress)
                     .stroke(theme.colors.primary, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                     .rotationEffect(.degrees(-90))
-                    .animation(UIAnimation.Easing.standard(), value: progress)
+                    .animation(reduceMotion ? nil : theme.animation.standard(), value: progress)
             } else {
-                Circle()
-                    .trim(from: 0, to: 0.25)
-                    .stroke(theme.colors.primary, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-                    .rotationEffect(.degrees(isSpinning ? 360 : 0))
-                    .animation(.linear(duration: 0.9).repeatForever(autoreverses: false), value: isSpinning)
-                    .onAppear { isSpinning = true }
+                SpinningArc(lineWidth: lineWidth, isStill: reduceMotion)
             }
         }
         .frame(width: 32, height: 32)
-        .accessibilityLabel(progress.map { "\(Int($0 * 100)) percent" } ?? "Loading")
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(progress == nil ? theme.strings.loading : theme.strings.progress)
+        .accessibilityValue(progress.map {
+            theme.strings.format(theme.strings.percent, ["value": Int($0 * 100)])
+        } ?? "")
+        .accessibilityAddTraits(.updatesFrequently)
+    }
+}
+
+/// Owns its rotation so it starts again each time it appears.
+@MainActor
+private struct SpinningArc: View {
+    @Environment(\.syzygyTheme) private var theme
+    let lineWidth: CGFloat
+    let isStill: Bool
+    @State private var isSpinning = false
+
+    var body: some View {
+        Circle()
+            .trim(from: 0, to: 0.25)
+            .stroke(theme.colors.primary, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+            .rotationEffect(.degrees(isSpinning ? 360 : 0))
+            .animation(isStill ? nil : .linear(duration: 0.9).repeatForever(autoreverses: false), value: isSpinning)
+            .onAppear { isSpinning = !isStill }
     }
 }

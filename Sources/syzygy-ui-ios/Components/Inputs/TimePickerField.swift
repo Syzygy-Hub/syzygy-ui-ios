@@ -25,6 +25,7 @@ public struct TimePickerField: View {
             Text(label)
                 .font(theme.typography.subheadline)
                 .foregroundStyle(theme.colors.textSecondary)
+                .accessibilityHidden(true)
 
             Button {
                 isPresented = true
@@ -36,24 +37,24 @@ public struct TimePickerField: View {
                     Spacer()
                     Image(systemName: "clock")
                         .foregroundStyle(theme.colors.textSecondary)
+                        .accessibilityHidden(true)
                 }
                 .padding(.horizontal, theme.spacing.sm)
-                .frame(minHeight: 44)
-                .background(theme.colors.surface)
-                .overlay(
-                    RoundedRectangle(cornerRadius: theme.radius.sm)
-                        .stroke(theme.colors.border, lineWidth: UIBorderWidth.thin)
-                )
-                .clipShape(RoundedRectangle(cornerRadius: theme.radius.sm))
+                .fieldChrome()
             }
             .accessibilityLabel(label)
+            .accessibilityValue(formatter.string(from: time))
             .popover(isPresented: $isPresented) {
                 DatePicker("", selection: $time, displayedComponents: .hourAndMinute)
                     #if os(iOS)
                     .datePickerStyle(.wheel)
                     #endif
                     .labelsHidden()
+                    .accessibilityLabel(label)
                     .padding()
+                    .environment(\.colorScheme, theme.colors.colorScheme)
+                    .presentationBackground(theme.colors.surface)
+                    .presentationDetents([.medium])
             }
         }
     }

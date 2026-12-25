@@ -1,6 +1,8 @@
 import SwiftUI
 
-/// A bottom-anchored sheet with a grab handle and top-rounded corners.
+/// A bottom-anchored sheet surface with a grab handle and top-rounded corners,
+/// for placing in your own layout. `.bottomSheet(isPresented:)` uses the
+/// system sheet instead.
 @MainActor
 public struct BottomSheet<Content: View>: View {
     @Environment(\.syzygyTheme) private var theme
@@ -18,6 +20,7 @@ public struct BottomSheet<Content: View>: View {
                 .frame(width: 36, height: 4)
                 .padding(.top, theme.spacing.sm)
                 .padding(.bottom, theme.spacing.md)
+                .accessibilityHidden(true)
 
             content
         }
@@ -31,44 +34,41 @@ public struct BottomSheet<Content: View>: View {
                 topTrailingRadius: theme.radius.lg
             )
         )
-        .shadow(color: .black.opacity(0.15), radius: 12, x: 0, y: -4)
+        .themedElevation(theme.elevation.lg)
     }
 }
 
-// MARK: - Internal scrim helper
-
+/// The content of the system sheet, sized to fit and scrolling when too tall.
 @MainActor
-private struct BottomSheetScrim: View {
+private struct SheetBody<Content: View>: View {
     @Environment(\.syzygyTheme) private var theme
-    let onTap: () -> Void
+    let content: () -> Content
+    @State private var height: CGFloat = 0
 
     var body: some View {
-        Color.black.opacity(theme.colors.overlayAlpha)
-            .ignoresSafeArea()
-            .onTapGesture { onTap() }
+        ScrollView {
+            content()
+                .padding(.top, theme.spacing.lg)
+                .frame(maxWidth: .infinity)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .presentationDetents(height > 0 ? [.height(height)] : [.medium])
+        .presentationDragIndicator(.visible)
+        .presentationBackground(theme.colors.surface)
+        .presentationCornerRadius(theme.radius.lg)
     }
 }
 
-/// Presents a `BottomSheet` from the bottom edge, over a dimmed scrim, when
-/// `isPresented` is true. Tapping the scrim dismisses the sheet.
 public extension View {
+    /// Presents the system sheet, fitted to its content, when `isPresented` is true.
     @MainActor
     func bottomSheet<SheetContent: View>(
         isPresented: Binding<Bool>,
         @ViewBuilder content: @escaping () -> SheetContent
     ) -> some View {
-        ZStack(alignment: .bottom) {
-            self
-
-            if isPresented.wrappedValue {
-                BottomSheetScrim { isPresented.wrappedValue = false }
-                    .transition(.opacity)
-
-                BottomSheet(content: content)
-                    .transition(.modalPresentationTransition)
-                    .zIndex(1)
-            }
+        sheet(isPresented: isPresented) {
+            SheetBody(content: content)
         }
-        .animation(.easeInOut(duration: 0.25), value: isPresented.wrappedValue)
     }
 }

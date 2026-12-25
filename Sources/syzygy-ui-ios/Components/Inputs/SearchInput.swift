@@ -6,15 +6,15 @@ public struct SearchInput: View {
     @Environment(\.syzygyTheme) private var theme
 
     @Binding private var text: String
-    private let placeholder: String
+    private let placeholder: String?
     private let debounceInterval: Duration
     private let onSearchTextChanged: ((String) -> Void)?
 
-    @State private var debounceTask: Task<Void, Never>?
+    @State private var debouncer: SearchDebouncer
 
     public init(
         text: Binding<String>,
-        placeholder: String = "Search",
+        placeholder: String? = nil,
         debounceInterval: Duration = .milliseconds(300),
         onSearchTextChanged: ((String) -> Void)? = nil
     ) {
@@ -22,51 +22,47 @@ public struct SearchInput: View {
         self.placeholder = placeholder
         self.debounceInterval = debounceInterval
         self.onSearchTextChanged = onSearchTextChanged
+        self._debouncer = State(initialValue: SearchDebouncer(initialText: text.wrappedValue))
+    }
+
+    private var interval: TimeInterval {
+        let parts = debounceInterval.components
+        return TimeInterval(parts.seconds) + TimeInterval(parts.attoseconds) / 1e18
     }
 
     public var body: some View {
+        let title = placeholder ?? theme.strings.search
         HStack(spacing: theme.spacing.sm) {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(theme.colors.textSecondary)
+                .accessibilityHidden(true)
 
-            TextField(placeholder, text: $text)
+            TextField(title, text: $text, prompt: themedPrompt(title, theme))
                 .font(theme.typography.body)
                 .foregroundStyle(theme.colors.textPrimary)
-                .onChange(of: text) { _, newValue in
-                    scheduleDebounce(with: newValue)
-                }
+                .tint(theme.colors.primary)
+                .frame(minHeight: 44)
+                .accessibilityLabel(title)
+                .accessibilityAddTraits(.isSearchField)
 
             if !text.isEmpty {
                 Button {
                     text = ""
-                    debounceTask?.cancel()
-                    onSearchTextChanged?("")
+                    if let onSearchTextChanged { debouncer.sendNow("", send: onSearchTextChanged) }
                 } label: {
                     Image(systemName: "xmark.circle.fill")
                         .foregroundStyle(theme.colors.textSecondary)
                         .frame(width: 44, height: 44)
                 }
-                .accessibilityLabel("Clear search")
+                .accessibilityLabel(theme.strings.clearSearch)
             }
         }
         .padding(.leading, theme.spacing.sm)
-        .frame(minHeight: 44)
-        .background(theme.colors.surface)
-        .overlay(
-            RoundedRectangle(cornerRadius: theme.radius.sm)
-                .stroke(theme.colors.border, lineWidth: 1)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: theme.radius.sm))
-        .accessibilityLabel(placeholder)
-    }
-
-    private func scheduleDebounce(with value: String) {
-        debounceTask?.cancel()
-        guard let onSearchTextChanged else { return }
-        debounceTask = Task {
-            try? await Task.sleep(for: debounceInterval)
-            guard !Task.isCancelled else { return }
-            onSearchTextChanged(value)
+        .fieldChrome()
+        .onChange(of: text) { _, newValue in
+            guard let onSearchTextChanged else { return }
+            debouncer.textChanged(newValue, after: interval, send: onSearchTextChanged)
         }
+        .onDisappear { debouncer.cancel() }
     }
 }

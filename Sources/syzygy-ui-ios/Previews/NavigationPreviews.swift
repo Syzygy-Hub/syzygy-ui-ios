@@ -34,14 +34,14 @@ private let previewTabItems = [
         .preferredColorScheme(.dark)
 }
 
-#Preview("BottomNavigationBar - Light") {
-    BottomNavigationBar(items: previewTabItems, selection: .constant(PreviewTab.search))
+#Preview("FloatingTabBar icons - Light") {
+    FloatingTabBar(items: previewTabItems, selection: .constant(PreviewTab.search), showsLabels: false)
         .padding()
         .preferredColorScheme(.light)
 }
 
-#Preview("BottomNavigationBar - Dark") {
-    BottomNavigationBar(items: previewTabItems, selection: .constant(PreviewTab.search))
+#Preview("FloatingTabBar icons - Dark") {
+    FloatingTabBar(items: previewTabItems, selection: .constant(PreviewTab.search), showsLabels: false)
         .padding()
         .preferredColorScheme(.dark)
 }

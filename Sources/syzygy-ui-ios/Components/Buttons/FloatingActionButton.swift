@@ -28,8 +28,8 @@ public struct FloatingActionButton: View {
                 .frame(width: 56, height: 56)
                 .background(Circle().fill(theme.colors.primary))
         }
+        .buttonStyle(.plain)
         .themedElevation(theme.elevation.lg)
         .accessibilityLabel(accessibilityLabel)
-        .accessibilityActivationPoint(CGPoint(x: 0.5, y: 0.5))
     }
 }

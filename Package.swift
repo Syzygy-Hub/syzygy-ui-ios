@@ -13,19 +13,14 @@ let package = Package(
             targets: ["syzygy-ui-ios"]
         ),
     ],
-    dependencies: [
-        .package(url: "https://github.com/Syzygy-Hub/syzygy-foundation-ios", from: "3.0.0"),
-    ],
     targets: [
         .target(
-            name: "syzygy-ui-ios",
-            dependencies: [
-                .product(name: "SyzygyFoundation", package: "syzygy-foundation-ios"),
-            ]
+            name: "syzygy-ui-ios"
         ),
         .testTarget(
             name: "syzygy-ui-iosTests",
-            dependencies: ["syzygy-ui-ios"]
+            dependencies: ["syzygy-ui-ios"],
+            exclude: ["Snapshots"]
         ),
     ],
     swiftLanguageModes: [.v6]

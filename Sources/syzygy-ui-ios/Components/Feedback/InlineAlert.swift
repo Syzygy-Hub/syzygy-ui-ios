@@ -34,17 +34,27 @@ public struct InlineAlert: View {
         HStack(alignment: .top, spacing: theme.spacing.sm) {
             Image(systemName: variant.systemImage)
                 .foregroundStyle(variantForeground)
+                .accessibilityHidden(true)
 
             Text(message)
                 .font(theme.typography.subheadline)
-                .foregroundStyle(variantForeground)
+                .foregroundStyle(theme.colors.textPrimary)
         }
         .padding(theme.spacing.sm)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(variantBackground)
         .clipShape(RoundedRectangle(cornerRadius: theme.radius.sm))
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(message)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(variantName): \(message)")
+    }
+
+    private var variantName: String {
+        switch variant {
+        case .info: theme.strings.info
+        case .success: theme.strings.success
+        case .warning: theme.strings.warning
+        case .error: theme.strings.error
+        }
     }
 
     private var variantBackground: Color {

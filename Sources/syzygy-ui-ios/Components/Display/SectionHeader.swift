@@ -20,17 +20,21 @@ public struct SectionHeader: View {
             Text(title)
                 .font(theme.typography.headline)
                 .foregroundStyle(theme.colors.textPrimary)
+                .accessibilityAddTraits(.isHeader)
 
             Spacer()
 
             if let actionTitle, let action {
-                Button(actionTitle, action: action)
-                    .font(theme.typography.subheadline)
-                    .foregroundStyle(theme.colors.primary)
+                Button(action: action) {
+                    Text(actionTitle)
+                        .font(theme.typography.subheadline)
+                        .foregroundStyle(theme.colors.primary)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
             }
         }
         .padding(.horizontal, theme.spacing.md)
         .frame(minHeight: 32)
-        .accessibilityElement(children: .combine)
     }
 }

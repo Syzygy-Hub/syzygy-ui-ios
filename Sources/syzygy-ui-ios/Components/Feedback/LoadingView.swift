@@ -24,6 +24,6 @@ public struct LoadingView: View {
         }
         .padding(theme.spacing.lg)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(message ?? "Loading")
+        .accessibilityLabel(message ?? theme.strings.loading)
     }
 }

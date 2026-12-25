@@ -1,6 +1,6 @@
 import Foundation
 
-/// A single destination shown in `TabBar` or `BottomNavigationBar`.
+/// A single destination shown in `TabBar` or `FloatingTabBar`.
 public struct TabBarItem<Tag: Hashable & Sendable>: Identifiable, Sendable {
     public let id: Tag
     public let tag: Tag

@@ -21,17 +21,21 @@ public struct SecureInput: View {
             Text(label)
                 .font(theme.typography.subheadline)
                 .foregroundStyle(theme.colors.textSecondary)
+                .accessibilityHidden(true)
 
             HStack(spacing: theme.spacing.sm) {
                 Group {
                     if isRevealed {
-                        TextField(placeholder, text: $text)
+                        TextField(label, text: $text, prompt: themedPrompt(placeholder, theme))
                     } else {
-                        SecureField(placeholder, text: $text)
+                        SecureField(label, text: $text, prompt: themedPrompt(placeholder, theme))
                     }
                 }
                 .font(theme.typography.body)
                 .foregroundStyle(theme.colors.textPrimary)
+                .tint(theme.colors.primary)
+                .frame(minHeight: 44)
+                .accessibilityLabel(label)
 
                 Button {
                     isRevealed.toggle()
@@ -40,17 +44,10 @@ public struct SecureInput: View {
                         .foregroundStyle(theme.colors.textSecondary)
                         .frame(width: 44, height: 44)
                 }
-                .accessibilityLabel(isRevealed ? "Hide password" : "Show password")
+                .accessibilityLabel(isRevealed ? theme.strings.hidePassword : theme.strings.showPassword)
             }
             .padding(.leading, theme.spacing.sm)
-            .frame(minHeight: 44)
-            .background(theme.colors.surface)
-            .overlay(
-                RoundedRectangle(cornerRadius: theme.radius.sm)
-                    .stroke(theme.colors.border, lineWidth: 1)
-            )
-            .clipShape(RoundedRectangle(cornerRadius: theme.radius.sm))
-            .accessibilityLabel(label)
+            .fieldChrome()
         }
     }
 }

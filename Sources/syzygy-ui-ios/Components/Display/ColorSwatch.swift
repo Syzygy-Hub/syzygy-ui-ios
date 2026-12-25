@@ -44,7 +44,7 @@ public struct ColorSwatch: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(label ?? "Color swatch")
+        .accessibilityLabel(label ?? theme.strings.colorSwatch)
         .accessibilityAddTraits(isSelected ? [.isSelected] : [])
     }
 

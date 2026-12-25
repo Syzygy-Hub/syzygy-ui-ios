@@ -52,11 +52,11 @@ import SwiftUI
     .preferredColorScheme(.dark)
 }
 
-#Preview("ShimmerView - Light") {
+#Preview("SkeletonView fill - Light") {
     VStack(spacing: UISpacing.sm) {
-        ShimmerView()
+        SkeletonView(height: nil)
             .frame(height: 16)
-        ShimmerView()
+        SkeletonView(height: nil)
             .frame(height: 16)
             .frame(maxWidth: 200)
     }
@@ -64,11 +64,11 @@ import SwiftUI
     .preferredColorScheme(.light)
 }
 
-#Preview("ShimmerView - Dark") {
+#Preview("SkeletonView fill - Dark") {
     VStack(spacing: UISpacing.sm) {
-        ShimmerView()
+        SkeletonView(height: nil)
             .frame(height: 16)
-        ShimmerView()
+        SkeletonView(height: nil)
             .frame(height: 16)
             .frame(maxWidth: 200)
     }

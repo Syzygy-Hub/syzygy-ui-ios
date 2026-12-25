@@ -22,7 +22,7 @@ public struct StepIndicator: View {
                     Text(label)
                         .font(theme.typography.caption)
                         .foregroundStyle(index == currentStep ? theme.colors.textPrimary : theme.colors.textSecondary)
-                        .lineLimit(1)
+                        .multilineTextAlignment(.center)
                 }
 
                 if index < steps.count - 1 {
@@ -33,8 +33,11 @@ public struct StepIndicator: View {
                 }
             }
         }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("Step \(currentStep + 1) of \(steps.count)")
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(theme.strings.format(
+            theme.strings.step, ["index": currentStep + 1, "count": steps.count]
+        ))
+        .accessibilityValue(steps.indices.contains(currentStep) ? steps[currentStep] : "")
     }
 
     @ViewBuilder

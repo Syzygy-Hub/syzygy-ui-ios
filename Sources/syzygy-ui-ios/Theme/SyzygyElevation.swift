@@ -20,19 +20,24 @@ public extension View {
     /// Uses the same vertical offsets and opacity as the corresponding `UIElevation` levels.
     @MainActor
     func themedElevation(_ radius: CGFloat) -> some View {
+        modifier(ThemedElevationModifier(radius: radius))
+    }
+}
+
+@MainActor
+private struct ThemedElevationModifier: ViewModifier {
+    @Environment(\.syzygyTheme) private var theme
+    let radius: CGFloat
+
+    func body(content: Content) -> some View {
         let opacity: Double
         let offset: CGFloat
         switch radius {
-        case 0:
-            opacity = 0; offset = 0
-        case 4:
-            opacity = 0.08; offset = 1
-        case 8:
-            opacity = 0.12; offset = 2
-        default:
-            // lg (16) and any custom values
-            opacity = 0.16; offset = 4
+        case 0: (opacity, offset) = (0, 0)
+        case 4: (opacity, offset) = (0.08, 1)
+        case 8: (opacity, offset) = (0.12, 2)
+        default: (opacity, offset) = (0.16, 4)  // lg (16) and any custom values
         }
-        return self.shadow(color: .black.opacity(opacity), radius: radius, x: 0, y: offset)
+        return content.shadow(color: theme.colors.overlay.opacity(opacity), radius: radius, x: 0, y: offset)
     }
 }

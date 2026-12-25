@@ -13,43 +13,65 @@ public extension View {
 @MainActor
 private struct TooltipModifier: ViewModifier {
     @Environment(\.syzygyTheme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     let text: String
     @State private var isVisible = false
+    @State private var showCount = 0
+
+    private func setVisible(_ visible: Bool) {
+        withAnimation(reduceMotion ? nil : theme.animation.standard(theme.animation.duration.fast)) {
+            isVisible = visible
+        }
+    }
 
     func body(content: Content) -> some View {
         content
-            .onLongPressGesture(minimumDuration: 0.4) {
-                withAnimation(UIAnimation.Easing.decelerate()) {
-                    isVisible = true
-                }
-                Task {
-                    try? await Task.sleep(nanoseconds: UInt64(UIAnimation.Duration.slow * 3 * 1_000_000_000))
-                    withAnimation(UIAnimation.Easing.standard()) {
-                        isVisible = false
-                    }
-                }
-            }
+            .simultaneousGesture(LongPressGesture(minimumDuration: 0.4).onEnded { _ in
+                showCount += 1
+                setVisible(true)
+            })
             #if os(macOS)
-            .onHover { hovering in
-                withAnimation(UIAnimation.Easing.standard()) {
-                    isVisible = hovering
-                }
-            }
+            .onHover { setVisible($0) }
             #endif
-            .overlay(alignment: .top) {
-                if isVisible {
-                    Text(text)
-                        .font(theme.typography.caption)
-                        .foregroundStyle(theme.colors.onPrimary)
-                        .padding(.horizontal, theme.spacing.sm)
-                        .padding(.vertical, theme.spacing.xs)
-                        .background(theme.colors.textPrimary)
-                        .clipShape(RoundedRectangle(cornerRadius: theme.radius.sm))
-                        .offset(y: -36)
-                        .transition(.opacity.combined(with: .move(edge: .bottom)))
-                        .accessibilityHidden(true)
-                }
+            .task(id: showCount) {
+                guard showCount > 0 else { return }
+                try? await Task.sleep(nanoseconds: UInt64(theme.animation.duration.slow * 3 * 1_000_000_000))
+                if !Task.isCancelled { setVisible(false) }
             }
+            .overlay(alignment: .top) {
+                // A zero-height line on the anchor's top edge; the bubble sits above it.
+                Color.clear
+                    .frame(height: 0)
+                    .overlay(alignment: .bottom) {
+                        if isVisible {
+                            TooltipBubble(text: text)
+                                .fixedSize()
+                                .padding(.bottom, theme.spacing.xs)
+                                .transition(.opacity)
+                                .accessibilityHidden(true)
+                        }
+                    }
+                    .allowsHitTesting(false)
+            }
+            .zIndex(isVisible ? 1 : 0)
+            .accessibilityHint(text)
+    }
+}
+
+/// The tooltip's label, drawn with the inverse surface pair.
+@MainActor
+struct TooltipBubble: View {
+    @Environment(\.syzygyTheme) private var theme
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(theme.typography.caption)
+            .foregroundStyle(theme.colors.textInverse)
+            .padding(.horizontal, theme.spacing.sm)
+            .padding(.vertical, theme.spacing.xs)
+            .background(theme.colors.textPrimary)
+            .clipShape(RoundedRectangle(cornerRadius: theme.radius.sm))
     }
 }

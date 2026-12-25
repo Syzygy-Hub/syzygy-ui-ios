@@ -36,6 +36,7 @@ public struct SliderInput: View {
                     .font(theme.typography.subheadline)
                     .foregroundStyle(theme.colors.textSecondary)
             }
+            .accessibilityHidden(true)
 
             Group {
                 if let step {
@@ -45,9 +46,9 @@ public struct SliderInput: View {
                 }
             }
             .tint(theme.colors.primary)
+            .frame(minHeight: 44)
+            .accessibilityLabel(label)
+            .accessibilityValue(value.formatted())
         }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(label)
-        .accessibilityValue(value.formatted())
     }
 }

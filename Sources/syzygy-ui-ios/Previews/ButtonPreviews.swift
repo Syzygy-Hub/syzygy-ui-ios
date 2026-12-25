@@ -60,19 +60,19 @@ import SwiftUI
         .preferredColorScheme(.dark)
 }
 
-#Preview("LoadingButton - Light") {
+#Preview("PrimaryButton loading - Light") {
     VStack(spacing: UISpacing.md) {
-        LoadingButton(label: "Submit", isLoading: false) {}
-        LoadingButton(label: "Submit", isLoading: true) {}
+        PrimaryButton("Submit") {}
+        PrimaryButton("Submit", isLoading: true) {}
     }
     .padding()
     .preferredColorScheme(.light)
 }
 
-#Preview("LoadingButton - Dark") {
+#Preview("PrimaryButton loading - Dark") {
     VStack(spacing: UISpacing.md) {
-        LoadingButton(label: "Submit", isLoading: false) {}
-        LoadingButton(label: "Submit", isLoading: true) {}
+        PrimaryButton("Submit") {}
+        PrimaryButton("Submit", isLoading: true) {}
     }
     .padding()
     .preferredColorScheme(.dark)
@@ -90,14 +90,14 @@ import SwiftUI
         .preferredColorScheme(.dark)
 }
 
-#Preview("ButtonGroup - Light") {
-    ButtonGroup(options: ["Day", "Week", "Month"], selection: .constant("Week"))
+#Preview("SegmentedControl buttons - Light") {
+    SegmentedControl(options: ["Day", "Week", "Month"], selection: .constant("Week"), title: { $0 })
         .padding()
         .preferredColorScheme(.light)
 }
 
-#Preview("ButtonGroup - Dark") {
-    ButtonGroup(options: ["Day", "Week", "Month"], selection: .constant(Set(["Week"])), multiSelect: true)
+#Preview("SegmentedControl buttons - Dark") {
+    SegmentedControl(options: ["Day", "Week", "Month"], selections: .constant(Set(["Week"])), title: { $0 })
         .padding()
         .preferredColorScheme(.dark)
 }

@@ -31,18 +31,28 @@ public struct ToastView: View {
         HStack(spacing: theme.spacing.sm) {
             Image(systemName: variant.systemImage)
                 .foregroundStyle(variantColor)
+                .accessibilityHidden(true)
 
             Text(message)
                 .font(theme.typography.subheadline)
                 .foregroundStyle(theme.colors.textPrimary)
         }
         .padding(.horizontal, theme.spacing.md)
+        .padding(.vertical, theme.spacing.xs)
         .frame(minHeight: 44)
         .background(theme.colors.surface)
         .clipShape(RoundedRectangle(cornerRadius: theme.radius.md))
-        .shadow(radius: 4)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(message)
+        .themedElevation(theme.elevation.sm)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(variantName): \(message)")
+    }
+
+    private var variantName: String {
+        switch variant {
+        case .success: theme.strings.success
+        case .warning: theme.strings.warning
+        case .error: theme.strings.error
+        }
     }
 
     private var variantColor: Color {

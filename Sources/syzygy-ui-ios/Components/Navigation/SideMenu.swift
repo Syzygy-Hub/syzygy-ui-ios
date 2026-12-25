@@ -6,6 +6,7 @@ import SwiftUI
 @MainActor
 public struct SideMenu<Content: View>: View {
     @Environment(\.syzygyTheme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @Binding private var isOpen: Bool
     private let width: CGFloat
@@ -17,36 +18,44 @@ public struct SideMenu<Content: View>: View {
         self.content = content()
     }
 
+    private func close() {
+        withAnimation(reduceMotion ? nil : theme.animation.standard()) { isOpen = false }
+    }
+
     public var body: some View {
         ZStack(alignment: .leading) {
             if isOpen {
-                theme.colors.overlay
-                    .opacity(UIOpacity.overlay)
+                theme.colors.scrim
+                    .opacity(theme.colors.overlayAlpha)
                     .ignoresSafeArea()
-                    .onTapGesture {
-                        withAnimation(UIAnimation.Easing.standard()) { isOpen = false }
-                    }
-                    .accessibilityLabel("Close menu")
-                    .accessibilityHint("Double tap to dismiss the side menu")
+                    .onTapGesture(perform: close)
+                    .accessibilityElement()
+                    .accessibilityLabel(theme.strings.closeMenu)
+                    .accessibilityHint(theme.strings.closeMenuHint)
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityAction(.default, close)
+                    .accessibilitySortPriority(-1)
                     .transition(.opacity)
 
                 content
                     .frame(width: width)
                     .frame(maxHeight: .infinity)
-                    .background(theme.colors.surface)
+                    .background(theme.colors.surface.ignoresSafeArea())
+                    // One shadow for the panel, not one for each row in it.
+                    .compositingGroup()
                     .themedElevation(theme.elevation.lg)
-                    .accessibilityLabel("Side menu")
-                    .accessibilityHint("Swipe or tap outside to close")
-                    .transition(.move(edge: .leading))
+                    .accessibilityElement(children: .contain)
+                    .accessibilityLabel(theme.strings.sideMenu)
+                    .transition(reduceMotion ? .identity : .move(edge: .leading))
             }
         }
-        .animation(UIAnimation.Easing.standard(), value: isOpen)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .animation(reduceMotion ? nil : theme.animation.standard(), value: isOpen)
+        .accessibilityAction(.escape, close)
     }
 }
 
-/// Presents a `SideMenu` above the current view when `isOpen` is true,
-/// mirroring the `.bottomSheet(isPresented:)` / `.modal(isPresented:)`
-/// presentation-modifier convention used elsewhere in this library.
+/// Presents a `SideMenu` over the whole screen when `isOpen` is true.
 public extension View {
     @MainActor
     func sideMenu<MenuContent: View>(
@@ -54,10 +63,13 @@ public extension View {
         width: CGFloat = 280,
         @ViewBuilder content: @escaping () -> MenuContent
     ) -> some View {
-        ZStack(alignment: .leading) {
-            self
-            SideMenu(isOpen: isOpen, width: width, content: content)
-                .zIndex(1)
-        }
+        modifier(OverlayPresenter(isPresented: isOpen) { isVisible in
+            SideMenu(
+                isOpen: Binding(get: { isVisible }, set: { if !$0 { isOpen.wrappedValue = false } }),
+                width: width,
+                content: content
+            )
+            .accessibilityAddTraits(.isModal)
+        })
     }
 }

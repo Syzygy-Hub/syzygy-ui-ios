@@ -13,6 +13,7 @@ public extension View {
     ) -> some View {
         self.popover(isPresented: isPresented) {
             StyledPopoverContent(content: content)
+                .presentationCompactAdaptation(.popover)
         }
     }
 }
@@ -25,8 +26,6 @@ private struct StyledPopoverContent<Content: View>: View {
     var body: some View {
         content()
             .padding(theme.spacing.md)
-            .background(theme.colors.surface)
-            .clipShape(RoundedRectangle(cornerRadius: theme.radius.md))
-            .themedElevation(theme.elevation.md)
+            .presentationBackground(theme.colors.surface)
     }
 }

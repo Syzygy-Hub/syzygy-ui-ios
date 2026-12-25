@@ -28,6 +28,7 @@ public struct AppBar<Leading: View, Trailing: View>: View {
                 .font(theme.typography.headline)
                 .foregroundStyle(theme.colors.textPrimary)
                 .frame(maxWidth: .infinity)
+                .accessibilityAddTraits(.isHeader)
 
             trailing
         }
@@ -40,7 +41,6 @@ public struct AppBar<Leading: View, Trailing: View>: View {
                 .frame(height: 1)
         }
         .accessibilityElement(children: .contain)
-        .accessibilityAddTraits(.isHeader)
     }
 }
 

@@ -21,6 +21,7 @@ public struct IconButton: View {
                 .font(theme.typography.body)
                 .foregroundStyle(theme.colors.primary)
                 .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
         }
         .accessibilityLabel(accessibilityLabel)
     }

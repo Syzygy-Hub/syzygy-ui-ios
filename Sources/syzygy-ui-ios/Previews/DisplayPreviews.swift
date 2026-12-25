@@ -138,7 +138,7 @@ import SwiftUI
 #Preview("StarRatingView - Light") {
     VStack(spacing: UISpacing.md) {
         StarRatingView(rating: 3)
-        StarRatingView(rating: 0, onRatingChanged: { _ in })
+        StarRatingView(rating: .constant(0))
     }
     .padding()
     .preferredColorScheme(.light)
@@ -147,7 +147,7 @@ import SwiftUI
 #Preview("StarRatingView - Dark") {
     VStack(spacing: UISpacing.md) {
         StarRatingView(rating: 3)
-        StarRatingView(rating: 0, onRatingChanged: { _ in })
+        StarRatingView(rating: .constant(0))
     }
     .padding()
     .preferredColorScheme(.dark)
@@ -203,14 +203,14 @@ import SwiftUI
     .preferredColorScheme(.dark)
 }
 
-#Preview("RatingInput - Light") {
-    RatingInput(rating: .constant(3))
+#Preview("StarRatingView editable - Light") {
+    StarRatingView(rating: .constant(3))
         .padding()
         .preferredColorScheme(.light)
 }
 
-#Preview("RatingInput - Dark") {
-    RatingInput(rating: .constant(3))
+#Preview("StarRatingView editable - Dark") {
+    StarRatingView(rating: .constant(3))
         .padding()
         .preferredColorScheme(.dark)
 }

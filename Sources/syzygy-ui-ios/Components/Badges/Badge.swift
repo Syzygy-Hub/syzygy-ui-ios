@@ -24,12 +24,21 @@ public struct Badge: View {
     public var body: some View {
         Text(text)
             .font(theme.typography.caption)
-            .foregroundStyle(theme.colors.onPrimary)
+            .foregroundStyle(textColor)
             .padding(.horizontal, theme.spacing.sm)
             .padding(.vertical, theme.spacing.xs)
             .background(badgeColor)
             .clipShape(Capsule())
             .accessibilityLabel(text)
+    }
+
+    private var textColor: Color {
+        switch style {
+        case .primary: theme.colors.onPrimary
+        case .success: theme.colors.onSuccess
+        case .warning: theme.colors.onWarning
+        case .error: theme.colors.onDestructive
+        }
     }
 
     private var badgeColor: Color {
