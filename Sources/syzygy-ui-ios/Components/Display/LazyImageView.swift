@@ -1,7 +1,10 @@
 import SwiftUI
+import SyzygyFoundation
 
 /// Asynchronously loads a remote image, showing a `SkeletonView` while loading
 /// and a fallback glyph if there is no URL or the load fails. A new URL loads again.
+///
+/// Only `http` and `https` addresses load, redirects included, within 15 seconds and up to 10 MB.
 @MainActor
 public struct LazyImageView: View {
     @Environment(\.syzygyTheme) private var theme
@@ -10,6 +13,7 @@ public struct LazyImageView: View {
     private let contentMode: ContentMode
     private let accessibilityText: String?
     private let isDecorative: Bool
+    private var request = ImageRequest()
 
     public init(
         url: URL?,
@@ -23,23 +27,32 @@ public struct LazyImageView: View {
         self.isDecorative = isDecorative
     }
 
+    /// An image view that records a failed load: a warning to `logger` and `image_load_failed`
+    /// to `analytics`, each with the `host` and the `reason` only.
+    public init(
+        url: URL?,
+        contentMode: ContentMode = .fill,
+        accessibilityLabel: String? = nil,
+        isDecorative: Bool = false,
+        logger: (any LoggerProtocol)?,
+        analytics: (any AnalyticsProvider)? = nil
+    ) {
+        self.init(
+            url: url,
+            contentMode: contentMode,
+            accessibilityLabel: accessibilityLabel,
+            isDecorative: isDecorative
+        )
+        request.logger = logger
+        request.analytics = analytics
+    }
+
     public var body: some View {
         Group {
             if let url {
-                AsyncImage(url: url) { phase in
-                    switch phase {
-                    case .success(let image):
-                        image
-                            .resizable()
-                            .aspectRatio(contentMode: contentMode)
-                    case .failure:
-                        fallback
-                    default:
-                        SkeletonView(height: nil)
-                    }
-                }
-                // A new identity, so an earlier failure is not kept.
-                .id(url)
+                RemoteImage(url: url, request: request, contentMode: contentMode) { fallback }
+                    // A new identity, so an earlier image or failure is not kept.
+                    .id(url)
             } else {
                 fallback
             }
@@ -56,6 +69,36 @@ public struct LazyImageView: View {
             theme.colors.surfaceSecondary
             Image(systemName: "photo")
                 .foregroundStyle(theme.colors.textSecondary)
+        }
+    }
+}
+
+private struct RemoteImage<Fallback: View>: View {
+    let url: URL
+    let request: ImageRequest
+    let contentMode: ContentMode
+    @ViewBuilder let fallback: Fallback
+
+    @State private var outcome: ImageRequest.Outcome?
+
+    var body: some View {
+        Group {
+            switch outcome {
+            case .loaded(let image):
+                image
+                    .resizable()
+                    .aspectRatio(contentMode: contentMode)
+            case .failed:
+                fallback
+            case .cancelled, nil:
+                SkeletonView(height: nil)
+            }
+        }
+        .task {
+            switch outcome {
+            case .loaded, .failed: return
+            case .cancelled, nil: outcome = await request.load(url)
+            }
         }
     }
 }

@@ -33,4 +33,40 @@ public enum PhoneNumberParser {
         default: return "(\(String(characters[..<3]))) \(String(characters[3..<6])) - \(String(characters[6...]))"
         }
     }
+
+    /// Groups a number for the country of `dialCode`, one space between groups; `+1` as
+    /// `format(_:)`. Numbers starting with "+" and numbers longer than the country allows
+    /// (10 digits for `+1`, `+44` and `+91`, otherwise `maxDigits`) are returned exactly as given.
+    public static func format(_ number: String, dialCode: String) -> String {
+        let limit = ["+1", "+44", "+91"].contains(dialCode) ? 10 : maxDigits
+        let digitCount = number.filter { $0.isNumber && $0.wholeNumberValue != nil }.count
+        let digits = sanitize(number)
+        // Returned exactly as given: nothing is cut or tidied.
+        guard digitCount <= limit, !digits.hasPrefix("+") else { return number }
+        switch dialCode {
+        case "+1": return format(digits)
+        case "+44": return grouped(digits, sizes: digits.hasPrefix("20") ? [2, 4, 4] : [4, 6])
+        case "+91": return grouped(digits, sizes: [5, 5])
+        default:
+            var rest = Substring(digits)
+            var groups: [Substring] = []
+            while rest.count > 4 {
+                groups.append(rest.prefix(3))
+                rest = rest.dropFirst(3)
+            }
+            groups.append(rest)
+            return groups.joined(separator: " ")
+        }
+    }
+
+    /// Splits into groups of `sizes`, which together cover the longest number allowed.
+    private static func grouped(_ digits: String, sizes: [Int]) -> String {
+        var rest = Substring(digits)
+        var groups: [Substring] = []
+        for size in sizes where !rest.isEmpty {
+            groups.append(rest.prefix(size))
+            rest = rest.dropFirst(size)
+        }
+        return groups.joined(separator: " ")
+    }
 }

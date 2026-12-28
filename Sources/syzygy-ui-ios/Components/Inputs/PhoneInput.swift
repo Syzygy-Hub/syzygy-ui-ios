@@ -62,13 +62,21 @@ public struct PhoneInput: View {
         self._selectedCountry = selectedCountry
         self._digits = digits
         self.countries = countries
-        self._text = State(initialValue: PhoneNumberParser.format(digits.wrappedValue))
+        self._text = State(initialValue: PhoneNumberParser.format(
+            digits.wrappedValue,
+            dialCode: selectedCountry.wrappedValue.dialCode
+        ))
         self._reported = State(initialValue: digits.wrappedValue)
     }
 
-    /// The text shown in the field for the current `digits`.
+    /// `digits` grouped as `PhoneNumberParser.format(_:)` does, whatever the country. The field
+    /// itself shows the grouping of the chosen country.
     public var formattedText: String {
         PhoneNumberParser.format(digits)
+    }
+
+    private func grouped(_ number: String) -> String {
+        PhoneNumberParser.format(number, dialCode: selectedCountry.dialCode)
     }
 
     public var body: some View {
@@ -122,10 +130,13 @@ public struct PhoneInput: View {
         .onChange(of: digits) { _, newValue in
             guard newValue != reported else { return }
             reported = newValue
-            text = isFocused ? newValue : PhoneNumberParser.format(newValue)
+            text = isFocused ? newValue : grouped(newValue)
         }
         .onChange(of: isFocused) { _, focused in
-            text = focused ? reported : PhoneNumberParser.format(reported)
+            text = focused ? reported : grouped(reported)
+        }
+        .onChange(of: selectedCountry) { _, _ in
+            if !isFocused { text = grouped(reported) }
         }
     }
 }

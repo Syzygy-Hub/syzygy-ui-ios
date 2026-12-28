@@ -65,6 +65,9 @@ public struct SyzygyStrings: Equatable, Sendable {
     public var trendUp = "Trending up"
     public var trendDown = "Trending down"
     public var trendNeutral = "No change"
+    public var somethingWentWrong = "Something went wrong"
+    public var emptyTitle = "Nothing here yet"
+    public var emptyMessage = "There is nothing to show."
 
     public init() {}
 

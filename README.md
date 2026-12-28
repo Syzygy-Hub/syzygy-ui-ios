@@ -1,6 +1,6 @@
 # syzygy-ui-ios
 
-[![Version](https://img.shields.io/badge/Version-3.5.0-2F6FED.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-3.5.7-2F6FED.svg)](CHANGELOG.md)
 [![Swift](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white)](https://www.swift.org)
 [![Platform](https://img.shields.io/badge/iOS-17%2B-000000?logo=apple&logoColor=white)](https://developer.apple.com/ios/)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -13,11 +13,11 @@
 
 The cross-platform design system layer of the Syzygy ecosystem — providing SyzygyTheme, runtime theme switching, and UI components across iOS, Android, React Native and Flutter.
 
-Production-ready SwiftUI component library with semantic design tokens, Dark Mode, Dynamic Type, and zero third-party dependencies.
+Production-ready SwiftUI component library with semantic design tokens, Dark Mode, Dynamic Type, and no third-party dependencies.
 
 ## Role in the Syzygy Ecosystem
 
-`syzygy-ui-ios` is the design system layer. It has no dependencies and is independently usable without adopting Core, Services or AI.
+`syzygy-ui-ios` is the design system layer. It depends on `syzygy-foundation-ios` only and is usable without adopting Core, Services or AI.
 
 Full ecosystem architecture: [ecosystem-fragment.md](https://github.com/Syzygy-Hub/.github/blob/main/docs/ecosystem-fragment.md)
 
@@ -37,7 +37,7 @@ Or add to your `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/Syzygy-Hub/syzygy-ui-ios", from: "3.5.0"),
+    .package(url: "https://github.com/Syzygy-Hub/syzygy-ui-ios", from: "3.5.7"),
 ]
 ```
 
@@ -124,12 +124,56 @@ Components by category, plus 6 `AnyTransition` helpers.
 - **Feedback**: LoadingView, EmptyStateView, ToastView, ProgressBar, PullToRefresh, ErrorStateView, SkeletonView, CircularProgress (determinate + indeterminate), InlineAlert (aka Banner), Snackbar, NetworkStatusBanner (`NWPathMonitor`-backed self-detecting offline banner, auto-dismissing — see cross-platform note below), ConfirmDialog (+ `.confirmDialog(isPresented:...)` modifier, shown in a `ModalDialog`)
 - **Overlay**: ModalDialog (+ `.modal(isPresented:)` view modifier), BottomSheet (+ `.bottomSheet(isPresented:)` view modifier), ActionSheet (+ `.actionSheet(isPresented:actions:)` view modifier), Popover (+ `.styledPopover(isPresented:)` view modifier), Tooltip (+ `.tooltip(_:)` view modifier)
 - **Navigation**: BackButton, TabBar, AppBar, FloatingTabBar (with or without labels), SideMenu (aka Drawer), StepIndicator (aka WizardSteps), Breadcrumbs
+- **State and data**: LoadStateView, PagedList, FormattedDateText, SyzygyDateFormatter, FormValidation
 - **Layout**: KeyboardAvoidingScrollView, PagerView (swipeable paged content — reports the current page index for you to use as local state or feed into a navigator, as needed; PagerView is a presentational paged-content component, not a navigation element), AdaptiveStack, FlowLayout, StickyHeader, SafeAreaWrapper (configurable-edges safe-area API), LabeledDivider (centered/leading/trailing label breaking a `DividerLine`)
 - **Transitions**: `AnyTransition.slideTransition(_:)`, `.crossFadeTransition`, `.slideVerticalTransition(_:)`, `.modalPresentationTransition`, `.scaleTransition`, `.fadeThroughTransition`
 
 **PagerView — placement note**: PagerView is a presentational paged-content component, not a navigation element. It is listed under **Layout** to match `syzygy-ui-android`, `syzygy-ui-rn` and `syzygy-ui-flutter` — wire its `onPageChange` output into your own navigator if you want navigation semantics.
 
-**NetworkStatusBanner — cross-platform note**: On iOS and Android, `NetworkStatusBanner` self-detects connectivity via first-party OS APIs (`NWPathMonitor` / `ConnectivityManager`) and requires no `isOffline` prop. On React Native and Flutter, real network detection requires a third-party package that this library deliberately does not bundle, so the banner is controlled/presentational — pass `isOffline` from your own network state.
+**NetworkStatusBanner — cross-platform note**: On iOS and Android, `NetworkStatusBanner` self-detects connectivity via first-party OS APIs (`NWPathMonitor` / `ConnectivityManager`) and requires no `isOffline` prop. On iOS it can also follow your own Foundation `ConnectivityProvider`. On React Native and Flutter, real network detection requires a third-party package that this library deliberately does not bundle, so the banner is controlled/presentational — pass `isOffline` from your own network state.
+
+## Working with Foundation
+
+```swift
+import SyzygyFoundation
+import syzygy_ui_ios
+
+// Loading, empty, error or content, from one LoadState.
+LoadStateView(state, retry: reload) { profile in
+    Text(profile.name)
+}
+
+// Asks for the next page when the last row appears. Join pages with appendPage.
+PagedList(pages, loadNext: loadNext, retry: retry) { item in
+    Text(item.title)
+}
+
+// Shows a rule's first message once the value changes, or at once with showErrors.
+FormField(label: "Email", value: email, rules: [EmailRule()], showErrors: submitted) {
+    TextField("Email", text: $email)
+}
+
+// Shown only while your detector reports disconnected.
+NetworkStatusBanner(provider: connectivity)
+```
+
+`ErrorStateView(error:retryAction:)` takes any `SyzygyError`, and `DatePickerField(label:date:formatter:style:)`
+takes any `DateFormatting`.
+
+### Logging and tracking
+
+Nothing is logged or tracked unless you pass a logger or an analytics provider. A button records only when it
+has a `trackingName`; its title is never used.
+
+```swift
+PrimaryButton("Buy", trackingName: "buy", logger: logger, analytics: analytics) { buy() }
+LazyImageView(url: url, logger: logger, analytics: analytics)
+```
+
+### Images
+
+`LazyImageView` loads `http` and `https` addresses only, redirects included, within 15 seconds and up to 10 MB.
+A failure records the `host` and the `reason`, never the full address.
 
 ## Upgrading to 3.5.0
 
@@ -273,8 +317,8 @@ See the [Components](#components) list above for everything else available.
 2. Run `swift build` and `swift test`, then merge to `main` and wait for CI to pass.
 3. Push a bare version tag (no `v`) on that commit:
 ```sh
-git tag 3.5.0
-git push origin 3.5.0
+git tag 3.5.7
+git push origin 3.5.7
 ```
 4. `release.yml` checks that CI passed and that the tag matches `syzygy.yml`, then creates the GitHub release from the CHANGELOG entry. Swift Package Manager needs no further publishing.
 
@@ -285,6 +329,8 @@ git push origin 3.5.0
 ```sh
 xcodebuild test -scheme syzygy-ui-ios -destination 'platform=iOS Simulator,name=iPhone 17'
 ```
+
+The pictures belong to the iPhone 17 simulator on iOS 27.0 and are skipped anywhere else.
 
 To record the pictures again, set `TEST_RUNNER_SYZYGY_RECORD_SNAPSHOTS=1` on that command.
 
