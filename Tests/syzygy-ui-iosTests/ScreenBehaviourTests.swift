@@ -56,6 +56,8 @@ struct FormTests {
         #expect(shown(nil, changed: false, submit: true) == "Required")
         #expect(shown("Taken", changed: false, submit: false) == "Taken")
         #expect(shown("Taken", changed: true, submit: true) == "Taken")
+        #expect(shown("", changed: false, submit: false) == nil)
+        #expect(shown("", changed: false, submit: true) == "Required")
     }
 
     @Test func erasedValuesCompare() {
@@ -160,11 +162,19 @@ struct ScreenStateTests {
     @Test func nextPageOnlyWhenLoadedWithMore() {
         let more = Page(items: [1, 2], totalCount: 4, pageNumber: 1, pageSize: 2)
         let last = Page(items: [3, 4], totalCount: 4, pageNumber: 2, pageSize: 2)
-        #expect(PagePosition.next(after: .loaded(value: more)) == PagePosition(pageNumber: 1, itemCount: 2))
-        #expect(PagePosition.next(after: .loaded(value: last)) == nil)
-        #expect(PagePosition.next(after: .loading(previous: more)) == nil)
-        #expect(PagePosition.next(after: .failed(error: FakeError(), previous: more)) == nil)
-        #expect(PagePosition.next(after: LoadState<Page<Int>>.empty) == nil)
+        func position(_ state: LoadState<Page<Int>>) -> PagePosition? { PagePosition.next(after: state, id: \.self) }
+        #expect(position(.loaded(value: more))?.pageNumber == 1)
+        #expect(position(.loaded(value: more)) == position(.loaded(value: more)))
+        let reloaded = Page(items: [5, 6], totalCount: 4, pageNumber: 1, pageSize: 2)
+        #expect(position(.loaded(value: more)) != position(.loaded(value: reloaded)))
+        #expect(position(.loaded(value: last)) == nil)
+        #expect(position(.loading(previous: more)) == nil)
+        #expect(position(.failed(error: FakeError(), previous: more)) == nil)
+        #expect(position(.empty) == nil)
+        #expect(PagePosition.isForgotten(by: LoadState<Page<Int>>()))
+        #expect(PagePosition.isForgotten(by: LoadState.failed(error: FakeError(), previous: more)))
+        #expect(!PagePosition.isForgotten(by: LoadState.loading(previous: more)))
+        #expect(!PagePosition.isForgotten(by: LoadState.loaded(value: more)))
     }
 
     #if os(iOS)
@@ -186,6 +196,28 @@ struct ScreenStateTests {
         await eventually { box.value.value?.pageNumber == 3 }
         await host.settle()
         #expect(asked == [2, 3])
+    }
+
+    @Test func pagedListAsksOncePerPageAndAgainAfterAReload() async {
+        let box = Box(LoadState<Page<Int>>.loaded(value: page(1, of: 3)))
+        var asked = 0
+        let host = Host(Bound(box: box) { state in
+            PagedList(state.wrappedValue, id: \.self, loadNext: { asked += 1 }, retry: {}, row: { Text("\($0)") })
+        })
+        await eventually { asked == 1 }
+        // The same page given again, as after an answer that was already there.
+        box.value = box.value.startLoading()
+        await host.settle()
+        box.value = .loaded(value: page(1, of: 3))
+        await host.settle()
+        #expect(asked == 1)
+        // A reload from nothing.
+        box.value = LoadState()
+        await host.settle()
+        box.value = .loaded(value: page(1, of: 3))
+        await eventually { asked == 2 }
+        await host.settle()
+        #expect(asked == 2)
     }
 
     @Test func pagedListWaitsWhileLoadingOrFailed() async {
@@ -237,6 +269,15 @@ struct DateTests {
         #expect(text(.relative, now: later(-7200)) == "in 2 hours")
     }
 
+    @Test(arguments: [
+        (0, "now"), (59, "now"), (-59, "now"), (60, "1 minute ago"), (-119, "in 1 minute"),
+        (3599, "59 minutes ago"), (3600, "1 hour ago"), (86_399, "23 hours ago"), (86_400, "1 day ago"),
+        (-86_400, "in 1 day"), (21 * 86_400, "21 days ago"), (800 * 86_400, "800 days ago")
+    ] as [(Int64, String)])
+    func relativeUsesWholeMinutesHoursAndDays(seconds: Int64, expected: String) {
+        #expect(text(.relative, now: later(seconds)) == expected)
+    }
+
     @Test func fieldAndTextUseTheFormatter() {
         let date = DatePickerField(label: "Day", date: .constant(moment.date), formatter: formatter)
         #expect(date.shownText == "Dec 28, 2026")
@@ -278,12 +319,13 @@ struct ButtonTrackingTests {
         }
     }
 
-    @Test func withoutANameNothingIsRecorded() {
+    @Test(arguments: [nil, "", "  \n "] as [String?])
+    func withoutANameNothingIsRecorded(name: String?) {
         for make in buttons {
             let logger = MockLogger()
             let analytics = SpyAnalyticsProvider()
             var runs = 0
-            make(nil, logger, analytics) { runs += 1 }()
+            make(name, logger, analytics) { runs += 1 }()
             #expect(runs == 1)
             #expect(logger.entries.isEmpty)
             #expect(analytics.trackedEvents.isEmpty)
@@ -321,6 +363,22 @@ struct PhoneByCountryTests {
         #expect(PhoneNumberParser.format("123456789012345", dialCode: "+49") == "123 456 789 012 345")
         for number in ["1", "5551", "5551234567", "555123456789"] {
             #expect(PhoneNumberParser.format(number, dialCode: "+1") == PhoneNumberParser.format(number))
+        }
+    }
+
+    @Test func anyDecimalDigitCountsAndSuperscriptsDoNot() {
+        #expect(PhoneNumberParser.format("\u{0669}\u{0668}\u{0967}\u{FF12}3456", dialCode: "+91") == "98123 456")
+        #expect(PhoneNumberParser.sanitize("5\u{00B2}5\u{00BD}5\u{2460}") == "555")
+        #expect(PhoneNumberParser.format("12\u{00B3}4567", dialCode: "+49") == "124 567")
+    }
+
+    @Test func aLeadingPlusKeepsTheTextAsGiven() {
+        for given in [" +91 98765", "(+44) 20", "\u{FF0B}4917", " ( (+1"] {
+            #expect(PhoneNumberParser.format(given, dialCode: "+91") == given)
+        }
+        #expect(PhoneNumberParser.format("tel: +1234567", dialCode: "+49") == "123 4567")
+        for dialCode in ["+1", "+44", "+91", "+49"] {
+            #expect(PhoneNumberParser.format("abc ()", dialCode: dialCode).isEmpty)
         }
     }
 

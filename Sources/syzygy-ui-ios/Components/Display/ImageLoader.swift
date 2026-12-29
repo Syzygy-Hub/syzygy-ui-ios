@@ -20,10 +20,12 @@ enum ImageLoadFailure: String, Error {
     case network
 }
 
-/// Fetches image bytes: `http` and `https` only, redirects included, within a time and size limit.
+/// Fetches image bytes: `http` and `https` with a host only, redirects included (5 at most), within a
+/// time and size limit.
 struct ImageLoader: Sendable {
     static let maxBytes = 10 * 1024 * 1024
     static let timeout: TimeInterval = 15
+    static let maxRedirects = 5
     static let shared = ImageLoader(configuration: .default)
 
     private let session: URLSession
@@ -41,7 +43,7 @@ struct ImageLoader: Sendable {
     }
 
     static func allows(_ url: URL?) -> Bool {
-        ["http", "https"].contains(url?.scheme?.lowercased() ?? "")
+        ["http", "https"].contains(url?.scheme?.lowercased() ?? "") && url?.host?.isEmpty == false
     }
 
     func data(from url: URL) async throws -> Data {
@@ -73,6 +75,7 @@ private final class ImageDownload: NSObject, URLSessionDataDelegate, @unchecked 
     private let lock = NSLock()
     private var buffer = Data()
     private var failure: ImageLoadFailure?
+    private var redirects = 0
     private var continuation: CheckedContinuation<Data, any Error>?
 
     init(maxBytes: Int) {
@@ -95,7 +98,11 @@ private final class ImageDownload: NSObject, URLSessionDataDelegate, @unchecked 
         newRequest request: URLRequest,
         completionHandler: @escaping @Sendable (URLRequest?) -> Void
     ) {
-        guard ImageLoader.allows(request.url) else {
+        let count = lock.withLock { () -> Int in
+            redirects += 1
+            return redirects
+        }
+        guard count <= ImageLoader.maxRedirects, ImageLoader.allows(request.url) else {
             fail(.redirect)
             completionHandler(nil)
             task.cancel()

@@ -7,7 +7,7 @@ public enum FormValidation {
         rules.flatMap { $0.validate(value).messages }
     }
 
-    /// What a field shows: an explicit message wins; a rule's first message appears once the
+    /// What a field shows: an explicit message that is not "" wins; a rule's first message appears once the
     /// value has changed or when `showErrors` is set.
     static func visibleMessage(
         explicit: String?,
@@ -15,7 +15,8 @@ public enum FormValidation {
         hasChanged: Bool,
         showErrors: Bool
     ) -> String? {
-        explicit ?? (hasChanged || showErrors ? ruleMessages.first : nil)
+        if let explicit, !explicit.isEmpty { return explicit }
+        return hasChanged || showErrors ? ruleMessages.first : nil
     }
 }
 

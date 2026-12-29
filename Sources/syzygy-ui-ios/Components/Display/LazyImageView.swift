@@ -4,7 +4,8 @@ import SyzygyFoundation
 /// Asynchronously loads a remote image, showing a `SkeletonView` while loading
 /// and a fallback glyph if there is no URL or the load fails. A new URL loads again.
 ///
-/// Only `http` and `https` addresses load, redirects included, within 15 seconds and up to 10 MB.
+/// Only `http` and `https` addresses with a host load, redirects included (5 at most), within
+/// 15 seconds and up to 10 MB.
 @MainActor
 public struct LazyImageView: View {
     @Environment(\.syzygyTheme) private var theme

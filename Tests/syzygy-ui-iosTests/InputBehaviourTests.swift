@@ -176,3 +176,18 @@ struct SearchDebouncerTests {
         #expect(sent.isEmpty)
     }
 }
+
+@Suite("Phone digits shared with the other platforms")
+struct PhoneSharedDigitTests {
+    private let arabic = "\u{0665}\u{0665}\u{0665}\u{0661}\u{0662}\u{0663}\u{0664}\u{0665}\u{0666}\u{0667}"
+
+    @Test func aLonePlusIsUnchanged() {
+        #expect(PhoneNumberParser.format("+", dialCode: "+44") == "+")
+    }
+
+    @Test func arabicIndicDigitsWorkInBothFormatters() {
+        #expect(PhoneNumberParser.format(arabic) == "(555) 123 - 4567")
+        #expect(PhoneNumberParser.format(arabic, dialCode: "+1") == "(555) 123 - 4567")
+        #expect(PhoneNumberParser.format(arabic, dialCode: "+44") == "5551 234567")
+    }
+}

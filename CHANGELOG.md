@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [3.5.7] - 2026-12-28
+## [3.5.7] - 2026-12-29
 
 Requires syzygy-foundation-ios. Everything from 3.5.0 is still there.
 
@@ -25,8 +25,10 @@ Requires syzygy-foundation-ios. Everything from 3.5.0 is still there.
 
 ### Changed
 - The package now depends on `syzygy-foundation-ios`
-- `LazyImageView` loads only `http` and `https`, redirects included. **Other kinds of address, such as `file:` and `data:`, no longer load.** A load is limited to 15 seconds and 10 MB, and a reply that is not 2xx shows the fallback
+- `LazyImageView` loads only `http` and `https`, redirects included. **Other kinds of address, such as `file:` and `data:`, no longer load.** A load is limited to 15 seconds and 10 MB, at most 5 redirects are followed, an address without a host is refused, and a reply that is not 2xx shows the fallback
 - `PhoneInput` groups the number for the chosen country
+- `PhoneNumberParser` counts any Unicode decimal digit and returns it in ASCII; superscripts and other numerals are no longer digits
+- `FormField` treats an explicit `errorMessage` of `""` as none
 - Screenshot tests run only on the iPhone 17 simulator on iOS 27.0
 
 ---

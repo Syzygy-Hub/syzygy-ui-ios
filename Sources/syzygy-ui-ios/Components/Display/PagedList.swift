@@ -2,7 +2,8 @@ import SwiftUI
 import SyzygyFoundation
 
 /// A scrolling list of a paged `LoadState` that asks for the next page when its last row
-/// appears. Join the pages with Foundation's `appendPage`.
+/// appears. It asks once for each page it is given, and again after a failure or a reload.
+/// Join the pages with Foundation's `appendPage`.
 @MainActor
 public struct PagedList<Item, ID: Hashable, Row: View>: View {
     @Environment(\.syzygyTheme) private var theme
@@ -34,16 +35,21 @@ public struct PagedList<Item, ID: Hashable, Row: View>: View {
     }
 
     public var body: some View {
-        if let page = state.value {
-            list(page)
-        } else {
-            NoValueView(state: state, retry: retry)
+        Group {
+            if let page = state.value {
+                list(page)
+            } else {
+                NoValueView(state: state, retry: retry)
+            }
+        }
+        .onChange(of: PagePosition.isForgotten(by: state)) { _, forgotten in
+            if forgotten { askedAfter = nil }
         }
     }
 
     private func list(_ page: Page<Item>) -> some View {
         let lastID = page.items.last?[keyPath: id]
-        let position = PagePosition.next(after: state)
+        let position = PagePosition.next(after: state, id: id)
         return ScrollView {
             LazyVStack(spacing: theme.spacing.sm) {
                 ForEach(page.items, id: id) { item in
@@ -105,25 +111,40 @@ private struct NextPageTrigger: ViewModifier {
             .onDisappear { isVisible = false }
             // Uses the new value: the closure's own copy of `state` is the old one.
             .onChange(of: state) { _, new in
-                if isVisible, new.position != askedAfter { ask(new) }
+                if isVisible { ask(new) }
             }
     }
 
     private func ask(_ state: State) {
-        guard state.isLast, let position = state.position else { return }
+        guard state.isLast, let position = state.position, position != askedAfter else { return }
         askedAfter = position
         loadNext()
     }
 }
 
-/// Where a list stands when it may ask for more.
+/// Where a list stands when it may ask for more: which page value it holds.
 struct PagePosition: Equatable {
     let pageNumber: Int
     let itemCount: Int
+    let totalCount: Int
+    /// Tells apart pages of the same size, such as before and after a reload.
+    let items: Int
 
     /// `nil` unless loaded with more to come: never while loading or after a failure.
-    static func next<Item>(after state: LoadState<Page<Item>>) -> PagePosition? {
+    static func next<Item, ID: Hashable>(after state: LoadState<Page<Item>>, id: KeyPath<Item, ID>) -> PagePosition? {
         guard case .loaded(let page) = state, page.hasNextPage else { return nil }
-        return PagePosition(pageNumber: page.pageNumber, itemCount: page.items.count)
+        var hasher = Hasher()
+        for item in page.items { hasher.combine(item[keyPath: id]) }
+        return PagePosition(
+            pageNumber: page.pageNumber,
+            itemCount: page.items.count,
+            totalCount: page.totalCount,
+            items: hasher.finalize()
+        )
+    }
+
+    /// Whether what was asked for is forgotten: after a failure, and when the list starts over.
+    static func isForgotten<Item>(by state: LoadState<Page<Item>>) -> Bool {
+        state.error != nil || state.value == nil
     }
 }

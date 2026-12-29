@@ -53,6 +53,10 @@ private final class FakeImageServer: URLProtocol, @unchecked Sendable {
         case "to-ftp.png": redirect(to: "ftp://files.example.test/a.png")
         case "to-ok.png": redirect(to: "https://images.example.test/ok.png")
         case "loop.png": redirect(to: "https://images.example.test/loop.png")
+        case "to-nohost.png": redirect(to: "https:///nohost.png")
+        case let name where name.hasPrefix("hop-"):
+            let left = Int(name.dropFirst(4).dropLast(4)) ?? 0
+            redirect(to: "https://images.example.test/\(left > 1 ? "hop-\(left - 1).png" : "ok.png")")
         default: client?.urlProtocol(self, didFailWithError: URLError(.badURL))
         }
     }
@@ -121,7 +125,8 @@ struct ImageLoadingTests {
     }
 
     @Test(arguments: [
-        "file:///etc/hosts", "data:image/png;base64,AAAA", "ftp://images.example.test/a.png", "images/a.png"
+        "file:///etc/hosts", "data:image/png;base64,AAAA", "ftp://images.example.test/a.png", "images/a.png",
+        "https:///nohost.png", "http:nohost"
     ])
     func otherAddressesAreRefused(address: String) async throws {
         #expect(try await failure(address) == .unsupportedAddress)
@@ -133,6 +138,19 @@ struct ImageLoadingTests {
         #expect(try await failure(named: "to-ftp.png") == .redirect)
         #expect(try await failure(named: "loop.png") == .redirect)
         #expect(try await loader().data(from: url("to-ok.png")) == FakeImageServer.png)
+    }
+
+    @Test func fiveRedirectsAreFollowedAndNoMore() async throws {
+        #expect(try await loader().data(from: url("hop-5.png")) == FakeImageServer.png)
+        #expect(try await failure(named: "hop-6.png") == .redirect)
+        #expect(try await failure(named: "to-nohost.png") == .redirect)
+    }
+
+    @Test func anIPv6HostIsLoggedWithoutBrackets() async throws {
+        let logger = MockLogger()
+        let target = try #require(URL(string: "http://[::1]/missing.png"))
+        _ = await ImageRequest(loader: loader(), logger: logger).load(target)
+        #expect(logger.entries.first?.metadata["host"] == "::1")
     }
 
     @Test func sizeIsCheckedDeclaredAndWhileReading() async throws {

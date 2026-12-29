@@ -24,11 +24,28 @@ public struct SyzygyDateFormatter: DateFormatting {
         case .time:
             formatter.timeStyle = .short
         case .relative:
-            let relative = RelativeDateTimeFormatter()
-            relative.locale = locale
-            return relative.localizedString(for: date, relativeTo: now.date)
+            return relativeText(milliseconds: timestamp.millisecondsSinceEpoch - now.millisecondsSinceEpoch)
         }
         return formatter.string(from: date)
+    }
+
+    /// "now" under one minute, then whole minutes, hours and days; never weeks, months or years.
+    private func relativeText(milliseconds: Int64) -> String {
+        let formatter = RelativeDateTimeFormatter()
+        formatter.locale = locale
+        let minutes = Int(milliseconds / 60_000)
+        let components: DateComponents
+        if minutes == 0 {
+            formatter.dateTimeStyle = .named
+            components = DateComponents(second: 0)
+        } else if abs(minutes) < 60 {
+            components = DateComponents(minute: minutes)
+        } else if abs(minutes) < 24 * 60 {
+            components = DateComponents(hour: minutes / 60)
+        } else {
+            components = DateComponents(day: minutes / (24 * 60))
+        }
+        return formatter.localizedString(from: components)
     }
 }
 
