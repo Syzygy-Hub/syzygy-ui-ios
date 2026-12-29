@@ -31,6 +31,9 @@ Requires syzygy-foundation-ios. Everything from 3.5.0 is still there.
 - `FormField` treats an explicit `errorMessage` of `""` as none
 - Screenshot tests run only on the iPhone 17 simulator on iOS 27.0
 
+### Fixed
+- `SecureInput` turns off autocorrection and automatic capitals, also while its text is shown
+
 ---
 
 ## [3.5.0] - 2026-12-25

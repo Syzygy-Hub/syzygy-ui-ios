@@ -94,6 +94,21 @@ struct HostedInputTests {
         #expect(try host.textField().isSecureTextEntry)
     }
 
+    @Test(arguments: [false, true])
+    func secureInputNeverCorrectsOrCapitalizes(isRevealed: Bool) async throws {
+        // An app's own settings around the field do not turn them on again.
+        let host = Host(
+            SecureInput(label: "Password", text: .constant("pw"), isRevealed: isRevealed)
+                .textInputAutocapitalization(.sentences)
+                .autocorrectionDisabled(false)
+        )
+        await host.settle()
+        let field = try host.textField()
+        #expect(field.isSecureTextEntry == !isRevealed)
+        #expect(field.autocorrectionType == .no)
+        #expect(field.autocapitalizationType == UITextAutocapitalizationType.none)
+    }
+
     @Test func searchWaitsThenReportsOnce() async throws {
         let box = Box("")
         var searches: [String] = []
