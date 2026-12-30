@@ -62,6 +62,7 @@ struct LayoutBehaviourTests {
         // Capitals of one height, so that lines never touch.
         let title = "HHHHHH HHHHHH HHHHHH HHHHHH HHHHHH HH"
         let views: [(String, AnyView)] = [
+            ("checkbox", AnyView(CheckboxInput(label: title, isChecked: .constant(true)))),
             ("radio", AnyView(RadioButtonInput(label: title, isSelected: true) {})),
             ("accordion", AnyView(Accordion(sections: [AccordionSection(id: "a", title: title) { EmptyView() }])))
         ]

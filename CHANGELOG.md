@@ -37,7 +37,7 @@ Requires syzygy-foundation-ios. Everything from 3.5.0 is still there.
 - `SecureInput` turns off autocorrection and automatic capitals, also while its text is shown
 - `StepIndicator` draws coming steps in a visible colour
 - `SegmentedControl` and `StepIndicator` are laid out from top to bottom at accessibility text sizes, so words are no longer broken
-- Wrapped titles in `Accordion` and `RadioButtonInput` start at the leading edge
+- Wrapped titles in `Accordion`, `CheckboxInput` and `RadioButtonInput` start at the leading edge
 
 ---
 
