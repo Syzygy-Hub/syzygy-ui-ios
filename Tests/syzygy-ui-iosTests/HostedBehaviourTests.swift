@@ -76,6 +76,13 @@ struct HostedInputTests {
         #expect(box.value == "9")
     }
 
+    @Test func oneTimeCodeLeavesTheKeyboardClosed() async throws {
+        let host = Host(OTPInput(code: .constant("")))
+        await host.settle()
+        await host.settle()
+        #expect(try !host.textField().isFirstResponder)
+    }
+
     @Test func textInputBindsBothWays() async throws {
         let box = Box("")
         let host = Host(Bound(box: box) { TextInput(label: "Name", text: $0) })

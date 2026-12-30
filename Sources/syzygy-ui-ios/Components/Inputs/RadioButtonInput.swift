@@ -27,6 +27,7 @@ public struct RadioButtonInput: View {
                 Text(label)
                     .font(theme.typography.body)
                     .foregroundStyle(theme.colors.textPrimary)
+                    .multilineTextAlignment(.leading)
             }
             .frame(minHeight: 44)
         }

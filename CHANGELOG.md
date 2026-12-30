@@ -29,10 +29,15 @@ Requires syzygy-foundation-ios. Everything from 3.5.0 is still there.
 - `PhoneInput` groups the number for the chosen country
 - `PhoneNumberParser` counts any Unicode decimal digit and returns it in ASCII; superscripts and other numerals are no longer digits
 - `FormField` treats an explicit `errorMessage` of `""` as none
+- `OTPInput` no longer opens the keyboard when it appears; it does when tapped
+- `AdaptiveStack` is as tall as its content, so it works in a scroll view. It no longer fills the height it is offered
 - Screenshot tests run only on the iPhone 17 simulator on iOS 27.0
 
 ### Fixed
 - `SecureInput` turns off autocorrection and automatic capitals, also while its text is shown
+- `StepIndicator` draws coming steps in a visible colour
+- `SegmentedControl` and `StepIndicator` are laid out from top to bottom at accessibility text sizes, so words are no longer broken
+- Wrapped titles in `Accordion` and `RadioButtonInput` start at the leading edge
 
 ---
 
