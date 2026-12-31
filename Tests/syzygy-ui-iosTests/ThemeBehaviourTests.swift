@@ -139,6 +139,6 @@ struct ThemeBehaviourTests {
     }
 
     @Test func versionMatchesTheRelease() {
-        #expect(SyzygyUI.version == "3.5.0")
+        #expect(SyzygyUI.version == "3.5.7")
     }
 }

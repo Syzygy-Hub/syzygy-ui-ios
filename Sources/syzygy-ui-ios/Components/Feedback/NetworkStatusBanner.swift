@@ -1,4 +1,6 @@
+import Combine
 import SwiftUI
+import SyzygyFoundation
 #if canImport(Network)
 import Network
 #endif
@@ -52,20 +54,22 @@ public enum NetworkStatusBannerAlignment {
 
 @MainActor
 public struct NetworkStatusBanner: View {
-    @Environment(\.syzygyTheme) private var theme
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
     private let alignment: NetworkStatusBannerAlignment
     private let manualOverride: Bool?
-    @StateObject private var monitor = NetworkStatusMonitor()
+    private let provider: (any ConnectivityProvider)?
 
     public init(alignment: NetworkStatusBannerAlignment = .top, manualOverride: Bool? = nil) {
         self.alignment = alignment
         self.manualOverride = manualOverride
+        self.provider = nil
     }
 
-    private var isOffline: Bool {
-        Self.isOffline(manualOverride: manualOverride, isConnected: monitor.isConnected)
+    /// Follows your own detector: shown only while it reports `disconnected`, never for
+    /// `unknown`. The banner does not dispose the provider.
+    public init(provider: any ConnectivityProvider, alignment: NetworkStatusBannerAlignment = .top) {
+        self.alignment = alignment
+        self.manualOverride = nil
+        self.provider = provider
     }
 
     static func isOffline(manualOverride: Bool?, isConnected: Bool) -> Bool {
@@ -73,6 +77,70 @@ public struct NetworkStatusBanner: View {
     }
 
     public var body: some View {
+        if let provider {
+            ProvidedBanner(provider: provider, alignment: alignment)
+                .id(ObjectIdentifier(provider))
+        } else {
+            MonitoredBanner(alignment: alignment, manualOverride: manualOverride)
+        }
+    }
+}
+
+/// Watches the device's own network path.
+private struct MonitoredBanner: View {
+    let alignment: NetworkStatusBannerAlignment
+    let manualOverride: Bool?
+    @StateObject private var monitor = NetworkStatusMonitor()
+
+    var body: some View {
+        OfflineBanner(
+            alignment: alignment,
+            isOffline: NetworkStatusBanner.isOffline(
+                manualOverride: manualOverride,
+                isConnected: monitor.isConnected
+            )
+        )
+    }
+}
+
+/// Follows a Foundation `ConnectivityProvider`.
+@MainActor
+final class ConnectivityWatcher: ObservableObject {
+    @Published private(set) var isOffline: Bool
+    private var subscription: AnyCancellable?
+
+    init(provider: any ConnectivityProvider) {
+        isOffline = provider.state == .disconnected
+        subscription = provider.statePublisher
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] state in
+                self?.isOffline = state == .disconnected
+            }
+    }
+}
+
+private struct ProvidedBanner: View {
+    let alignment: NetworkStatusBannerAlignment
+    @StateObject private var watcher: ConnectivityWatcher
+
+    init(provider: any ConnectivityProvider, alignment: NetworkStatusBannerAlignment) {
+        self.alignment = alignment
+        _watcher = StateObject(wrappedValue: ConnectivityWatcher(provider: provider))
+    }
+
+    var body: some View {
+        OfflineBanner(alignment: alignment, isOffline: watcher.isOffline)
+    }
+}
+
+private struct OfflineBanner: View {
+    @Environment(\.syzygyTheme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    let alignment: NetworkStatusBannerAlignment
+    let isOffline: Bool
+
+    var body: some View {
         VStack {
             if alignment == .bottom { Spacer() }
 

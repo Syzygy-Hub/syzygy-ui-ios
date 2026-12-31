@@ -100,10 +100,15 @@ struct SnapshotTests {
     }
 
     #if os(iOS)
-    /// Reference pictures were recorded on this iOS version; others draw text differently.
-    nonisolated static let recordedMajorVersion = 27
+    /// Reference pictures belong to one simulator: an iPhone 17 (`iPhone18,3`) on iOS 27.0.
+    /// Other models and versions draw differently.
+    nonisolated static var isRecordingSimulator: Bool {
+        let version = ProcessInfo.processInfo.operatingSystemVersion
+        return ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] == "iPhone18,3"
+            && version.majorVersion == 27 && version.minorVersion == 0
+    }
 
-    @Test(.enabled(if: ProcessInfo.processInfo.operatingSystemVersion.majorVersion == recordedMajorVersion))
+    @Test(.enabled(if: isRecordingSimulator, "Reference pictures need the iPhone 17 simulator on iOS 27.0"))
     func matchesReferencePictures() throws {
         let folder = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("Snapshots")
         let recording = ProcessInfo.processInfo.environment["SYZYGY_RECORD_SNAPSHOTS"] == "1"

@@ -9,6 +9,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [3.5.7] - 2026-12-31
+
+Requires syzygy-foundation-ios. Everything from 3.5.0 is still there.
+
+### Added
+- `FormValidation`, and a `FormField` initialiser taking a value and Foundation `ValidationRule`s
+- `ErrorStateView(error:)` for a `SyzygyError`, with retry only when the error is retryable
+- `NetworkStatusBanner(provider:)` for a Foundation `ConnectivityProvider`
+- `LoadStateView` and `PagedList` for Foundation `LoadState` and `Page`
+- `SyzygyDateFormatter`, `FormattedDateText`, and a `DatePickerField` initialiser taking a `DateFormatting`
+- Optional tracking name, logger and analytics provider on every button, and logger and analytics on `LazyImageView`
+- `PhoneNumberParser.format(_:dialCode:)`
+- Strings `somethingWentWrong`, `emptyTitle` and `emptyMessage`
+
+### Changed
+- Requires Foundation 3.5.7.
+- The package now depends on `syzygy-foundation-ios`
+- `LazyImageView` loads only `http` and `https`, redirects included. **Other kinds of address, such as `file:` and `data:`, no longer load.** A load is limited to 15 seconds and 10 MB, at most 5 redirects are followed, an address without a host is refused, and a reply that is not 2xx shows the fallback
+- `PhoneInput` groups the number for the chosen country
+- `PhoneNumberParser` counts any Unicode decimal digit and returns it in ASCII; superscripts and other numerals are no longer digits
+- `FormField` treats an explicit `errorMessage` of `""` as none
+- `OTPInput` no longer opens the keyboard when it appears; it does when tapped
+- `AdaptiveStack` is as tall as its content, so it works in a scroll view. It no longer fills the height it is offered
+- Screenshot tests run only on the iPhone 17 simulator on iOS 27.0
+
+### Fixed
+- `SecureInput` turns off autocorrection and automatic capitals, also while its text is shown
+- `StepIndicator` draws coming steps in a visible colour
+- `SegmentedControl` and `StepIndicator` are laid out from top to bottom at accessibility text sizes, so words are no longer broken
+- Wrapped titles in `Accordion`, `CheckboxInput` and `RadioButtonInput` start at the leading edge
+
+---
+
 ## [3.5.0] - 2026-12-25
 
 ### Changed — BREAKING
@@ -200,7 +233,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial release.
 
-[Unreleased]: https://github.com/Syzygy-Hub/syzygy-ui-ios/compare/3.5.0...HEAD
+[Unreleased]: https://github.com/Syzygy-Hub/syzygy-ui-ios/compare/3.5.7...HEAD
+[3.5.7]: https://github.com/Syzygy-Hub/syzygy-ui-ios/compare/3.5.0...3.5.7
 [3.5.0]: https://github.com/Syzygy-Hub/syzygy-ui-ios/compare/3.0.0...3.5.0
 [3.0.0]: https://github.com/Syzygy-Hub/syzygy-ui-ios/compare/2.5.0...3.0.0
 [2.5.0]: https://github.com/Syzygy-Hub/syzygy-ui-ios/compare/2.4.0...2.5.0

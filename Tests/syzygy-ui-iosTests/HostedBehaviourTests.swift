@@ -76,6 +76,13 @@ struct HostedInputTests {
         #expect(box.value == "9")
     }
 
+    @Test func oneTimeCodeLeavesTheKeyboardClosed() async throws {
+        let host = Host(OTPInput(code: .constant("")))
+        await host.settle()
+        await host.settle()
+        #expect(try !host.textField().isFirstResponder)
+    }
+
     @Test func textInputBindsBothWays() async throws {
         let box = Box("")
         let host = Host(Bound(box: box) { TextInput(label: "Name", text: $0) })
@@ -92,6 +99,21 @@ struct HostedInputTests {
         try await host.type("pw")
         #expect(box.value == "pw")
         #expect(try host.textField().isSecureTextEntry)
+    }
+
+    @Test(arguments: [false, true])
+    func secureInputNeverCorrectsOrCapitalizes(isRevealed: Bool) async throws {
+        // An app's own settings around the field do not turn them on again.
+        let host = Host(
+            SecureInput(label: "Password", text: .constant("pw"), isRevealed: isRevealed)
+                .textInputAutocapitalization(.sentences)
+                .autocorrectionDisabled(false)
+        )
+        await host.settle()
+        let field = try host.textField()
+        #expect(field.isSecureTextEntry == !isRevealed)
+        #expect(field.autocorrectionType == .no)
+        #expect(field.autocapitalizationType == UITextAutocapitalizationType.none)
     }
 
     @Test func searchWaitsThenReportsOnce() async throws {

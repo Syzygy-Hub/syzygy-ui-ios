@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// A password field with a show/hide toggle.
+/// A password field with a show/hide toggle. Autocorrection and automatic capitals are always off,
+/// also while the text is shown.
 @MainActor
 public struct SecureInput: View {
     @Environment(\.syzygyTheme) private var theme
@@ -8,12 +9,17 @@ public struct SecureInput: View {
     private let label: String
     @Binding private var text: String
     private let placeholder: String
-    @State private var isRevealed = false
+    @State private var isRevealed: Bool
 
     public init(label: String, text: Binding<String>, placeholder: String = "") {
+        self.init(label: label, text: text, placeholder: placeholder, isRevealed: false)
+    }
+
+    init(label: String, text: Binding<String>, placeholder: String = "", isRevealed: Bool) {
         self.label = label
         self._text = text
         self.placeholder = placeholder
+        self._isRevealed = State(initialValue: isRevealed)
     }
 
     public var body: some View {
@@ -35,6 +41,10 @@ public struct SecureInput: View {
                 .foregroundStyle(theme.colors.textPrimary)
                 .tint(theme.colors.primary)
                 .frame(minHeight: 44)
+                .autocorrectionDisabled()
+                #if os(iOS)
+                .textInputAutocapitalization(.never)
+                #endif
                 .accessibilityLabel(label)
 
                 Button {

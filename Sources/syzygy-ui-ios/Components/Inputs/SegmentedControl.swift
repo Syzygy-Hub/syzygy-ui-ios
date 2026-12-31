@@ -1,10 +1,12 @@
 import SwiftUI
 
 /// An inline, single-row segmented control for a small set of options. Selects
-/// one option, or several with the `selections:` initialiser.
+/// one option, or several with the `selections:` initialiser. At accessibility
+/// text sizes the options are below each other, so that no word is broken.
 @MainActor
 public struct SegmentedControl<Option: Hashable>: View {
     @Environment(\.syzygyTheme) private var theme
+    @Environment(\.dynamicTypeSize) private var textSize
 
     private let options: [Option]
     private let multiSelect: Bool
@@ -31,7 +33,10 @@ public struct SegmentedControl<Option: Hashable>: View {
     }
 
     public var body: some View {
-        HStack(spacing: 0) {
+        let layout = textSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: 0))
+            : AnyLayout(HStackLayout(spacing: 0))
+        layout {
             ForEach(options, id: \.self) { option in
                 let isSelected = selection.contains(option)
                 Button {

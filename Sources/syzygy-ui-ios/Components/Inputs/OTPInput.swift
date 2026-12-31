@@ -3,7 +3,8 @@ import SwiftUI
 /// A row of boxes for a one-time code or PIN.
 ///
 /// One field sits behind the boxes, so system autofill and paste fill every box,
-/// backspace removes the last digit and clearing `code` clears them all.
+/// backspace removes the last digit and clearing `code` clears them all. It takes the
+/// keyboard when it is tapped, not when it appears.
 @MainActor
 public struct OTPInput: View {
     @Environment(\.syzygyTheme) private var theme
@@ -37,7 +38,6 @@ public struct OTPInput: View {
                     .accessibilityLabel(theme.strings.oneTimeCode)
                     .accessibilityValue(code.map(String.init).joined(separator: " "))
             }
-            .onAppear { isFocused = true }
             .onChange(of: text) { _, typed in
                 let clean = OneTimeCode.sanitize(typed, length: length)
                 if typed != clean { text = clean }

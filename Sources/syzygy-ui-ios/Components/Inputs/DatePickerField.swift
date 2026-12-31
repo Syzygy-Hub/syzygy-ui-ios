@@ -1,4 +1,5 @@
 import SwiftUI
+import SyzygyFoundation
 
 /// A tappable field showing a formatted date; tapping reveals a native
 /// `DatePicker` in a popover for selection.
@@ -8,7 +9,7 @@ public struct DatePickerField: View {
 
     private let label: String
     @Binding private var date: Date
-    private let formatter: DateFormatter
+    private let text: (Date) -> String
 
     @State private var isPresented = false
 
@@ -17,8 +18,22 @@ public struct DatePickerField: View {
         self._date = date
         let formatter = DateFormatter()
         formatter.dateStyle = .medium
-        self.formatter = formatter
+        self.text = { formatter.string(from: $0) }
     }
+
+    /// Shows the value through your formatter in the chosen style.
+    public init(
+        label: String,
+        date: Binding<Date>,
+        formatter: any DateFormatting,
+        style: SyzygyDateStyle = .medium
+    ) {
+        self.label = label
+        self._date = date
+        self.text = { formatter.format(timestamp: SyzygyTimestamp($0), style: style, now: .now()) }
+    }
+
+    var shownText: String { text(date) }
 
     public var body: some View {
         VStack(alignment: .leading, spacing: theme.spacing.xs) {
@@ -31,7 +46,7 @@ public struct DatePickerField: View {
                 isPresented = true
             } label: {
                 HStack {
-                    Text(formatter.string(from: date))
+                    Text(shownText)
                         .font(theme.typography.body)
                         .foregroundStyle(theme.colors.textPrimary)
                     Spacer()
@@ -43,7 +58,7 @@ public struct DatePickerField: View {
                 .fieldChrome()
             }
             .accessibilityLabel(label)
-            .accessibilityValue(formatter.string(from: date))
+            .accessibilityValue(shownText)
             .popover(isPresented: $isPresented) {
                 DatePicker("", selection: $date, displayedComponents: .date)
                     .datePickerStyle(.graphical)

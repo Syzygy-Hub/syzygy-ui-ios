@@ -37,6 +37,34 @@ struct Bitmap {
         }
         return found
     }
+
+    /// The first column with a pixel that `matches`, in some rows or in all.
+    func leftEdge(rows: Range<Int>? = nil, _ matches: ([UInt8]) -> Bool) -> Int? {
+        (0..<width).first { column in
+            (rows ?? 0..<height).contains { row in
+                let start = (row * width + column) * 4
+                return matches(Array(data[start..<start + 4]))
+            }
+        }
+    }
+
+    /// Where each line of text in the colour `hex` starts, from the top. Lines are apart by empty rows.
+    func lineStarts(_ hex: UInt32) -> [Int] {
+        let target = [Int((hex >> 16) & 0xFF), Int((hex >> 8) & 0xFF), Int(hex & 0xFF)]
+        // Close to the colour is enough, because thin letters are blended with what is behind them.
+        let isText = { (pixel: [UInt8]) in (0..<3).allSatisfy { abs(Int(pixel[$0]) - target[$0]) < 50 } }
+        var starts: [Int] = []
+        var top: Int?
+        for row in 0...height {
+            if row < height, leftEdge(rows: row..<row + 1, isText) != nil {
+                top = top ?? row
+            } else if let first = top {
+                if let edge = leftEdge(rows: first..<row, isText) { starts.append(edge) }
+                top = nil
+            }
+        }
+        return starts
+    }
 }
 
 /// Waits for work scheduled on the main actor, however busy the machine is.

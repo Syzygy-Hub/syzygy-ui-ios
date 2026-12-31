@@ -57,6 +57,7 @@ public struct Accordion: View {
                     Text(section.title)
                         .font(theme.typography.headline)
                         .foregroundStyle(theme.colors.textPrimary)
+                        .multilineTextAlignment(.leading)
 
                     Spacer()
 
